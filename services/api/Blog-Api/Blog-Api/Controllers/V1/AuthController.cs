@@ -128,13 +128,14 @@ public class AuthController : ControllerBase
 
     private CookieOptions GetRefreshTokenCookieOptions(TimeSpan? maxAge = null)
     {
+        string tokenPath = Url.Action(nameof(GetAccessToken))!;
         return new CookieOptions
         {
             HttpOnly = true,
             Secure = true,
             MaxAge = maxAge,
             SameSite = SameSiteMode.Strict,
-            Path = Url.Action(nameof(GetAccessToken))
+            Path = tokenPath[..tokenPath.LastIndexOf('/')]
         };
     }
 }

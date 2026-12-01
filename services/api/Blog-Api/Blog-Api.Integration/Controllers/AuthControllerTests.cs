@@ -23,7 +23,6 @@ public class AuthControllerTests : IntegrationTestBase
 {
     private IAuthService _authService = null!;
     private DataContext _context = null!;
-    private LinkGenerator _linkGenerator = null!;
     private ITokensService _tokensService = null!;
 
     public AuthControllerTests(BlogApiFactory factory) : base(factory)
@@ -35,7 +34,6 @@ public class AuthControllerTests : IntegrationTestBase
         _authService = GetRequiredService<IAuthService>();
         _context = GetRequiredService<DataContext>();
         _tokensService = GetRequiredService<ITokensService>();
-        _linkGenerator = GetRequiredService<LinkGenerator>();
     }
 
     private static (string Name, string Value, CookieOptions Options) ParseCookieString(string cookieString)
@@ -151,8 +149,7 @@ public class AuthControllerTests : IntegrationTestBase
             .BeCloseTo(RefreshTokenAuthDefaults.RefreshTokenCookieMaxAge,
                 TimeSpan.FromSeconds(1));
         options.SameSite.Should().Be(SameSiteMode.Strict);
-        string? expectedPath = _linkGenerator.GetPathByAction("GetAccessToken", "Auth", new { version = "1" });
-        options.Path.Should().Be(expectedPath!);
+        options.Path.Should().Be("/api/v1/auth");
     }
 
     [Fact]
