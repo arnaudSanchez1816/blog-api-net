@@ -4,54 +4,47 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Services.BlogApi;
 	using Services.Navigation;
 
 	public partial class PostsViewModel : ViewModelBase
 	{
 		private readonly INavigationService _navigationService;
-		
-        [ObservableProperty]
-        public partial ObservableCollection<PostSummaryResponse> Posts { get; private set; }
+		private readonly IBlogApiService _service;
 
-        public PostsViewModel(INavigationService navigationService)
+		[ObservableProperty]
+		public partial ObservableCollection<PostSummaryResponse> Posts { get; private set; }
+
+		[ObservableProperty]
+		public partial string? ErrorMessage { get; private set; }
+
+		public PostsViewModel(INavigationService navigationService, IBlogApiService service)
 		{
 			_navigationService = navigationService;
-			Posts = new ObservableCollection<PostSummaryResponse>();
-            Posts.Add(new PostSummaryResponse()
+			_service = service;
+			LoadPostsCommand.Execute(null);
+		}
+
+		[RelayCommand]
+		private async Task LoadPosts()
+		{
+			ErrorMessage = null;
+			try
 			{
-				Id = Guid.NewGuid(),
-				CommentsCount = 1,
-				Description = "Post description",
-				Title = "Post title",
-				ReadingTime = 1,
-				Slug = "post-slug",
-				Tags = new List<TagResponse>(),
-				Author = new PostAuthorResponse()
-				{
-					Id = Guid.NewGuid(),
-					Name = "Author name"
-				},
-				PublishedAt = DateTimeOffset.UtcNow
-			});
+				GetPostsResponse getPostsResponse = await _service.GetPostsAsync();
+				Posts = new ObservableCollection<PostSummaryResponse>(getPostsResponse.Posts);
+			}
+			catch (Exception e)
+			{
+				ErrorMessage = $"Failed to load posts: {e.Message}";
+				Console.Error.WriteLine(e);
+			}
 		}
 
 		[RelayCommand]
 		private void OpenPost(PostSummaryResponse postSummary)
 		{
-			PostResponse postDetails = new PostResponse()
-			{
-				Id = postSummary.Id,
-				Author = postSummary.Author,
-				Body = new string('a', 500),
-				CommentsCount = postSummary.CommentsCount,
-				Description = postSummary.Description,
-				PublishedAt = postSummary.PublishedAt,
-				ReadingTime = postSummary.ReadingTime,
-				Slug = postSummary.Slug,
-				Tags = postSummary.Tags,
-				Title = postSummary.Title
-			};
-			_navigationService.NavigateTo<PostContentViewModel>(postDetails);
+			_navigationService.NavigateTo<PostContentViewModel>(postSummary.Slug);
 		}
 	}
 }

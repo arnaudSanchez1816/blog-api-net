@@ -16,6 +16,7 @@ public partial class App : Application
     {
         HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 
+        builder.Services.InstallBlogApi();
         builder.Services.InstallNavigation();
         builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddSingleton<MainWindowViewModel>();

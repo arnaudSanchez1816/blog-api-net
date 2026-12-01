@@ -10,15 +10,36 @@
              d:DataContext="{d:DesignInstance viewModels:PostContentViewModel}">
     <StackPanel>
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource Header}" />
-            <Button Grid.Column="1" Command="{Binding GoBackCommand}" Content="Back" Width="100"/>
+            <TextBlock Text="Loading..."
+                       Visibility="{Binding LoadPostDetailsCommand.IsRunning, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap" />
         </Grid>
-        <TextBlock Text="{Binding PublicationDate}" />
-        <TextBlock Text="{Binding ReadingTime}" />
-        <TextBlock Text="{Binding Body}" TextWrapping="Wrap"/>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding LoadPostDetailsCommand.IsRunning}" Value="False" />
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource Header}" />
+                <Button Grid.Column="1" Command="{Binding GoBackCommand}" Content="Back" Width="100" />
+            </Grid>
+            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                <TextBlock Text="{Binding PublicationDate}" />
+                <TextBlock Text="{Binding ReadingTime}" Margin="10 0 0 0" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" Text="{Binding Body}" TextWrapping="Wrap" />
+        </Grid>
     </StackPanel>
 </UserControl>

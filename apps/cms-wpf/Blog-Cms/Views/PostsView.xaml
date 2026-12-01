@@ -10,27 +10,37 @@
              d:DataContext="{d:DesignInstance viewModels:PostsViewModel}">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0" Style="{StaticResource Header}">All Posts</TextBlock>
-        <Grid Grid.Row="1" Margin="0 25 0 0">
+        <StackPanel Grid.Row="1" Margin="0 25 0 0">
+            <TextBlock Text="Loading..."
+                       Visibility="{Binding LoadPostsCommand.IsRunning, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap" />
+            <Button
+                Content="Retry"
+                Command="{Binding LoadPostsCommand}"
+                HorizontalAlignment="Left"
+                Margin="0 6 0 0" />
+        </StackPanel>
+        <Grid Grid.Row="2" Margin="0 25 0 0">
             <ListView ItemsSource="{Binding Posts}" HorizontalContentAlignment="Stretch">
                 <ListView.ItemTemplate>
                     <DataTemplate DataType="{x:Type responses:PostSummaryResponse}">
-                        <Button 
+                        <Button
                             Command="{Binding DataContext.OpenPostCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                             CommandParameter="{Binding}"
                             HorizontalContentAlignment="Stretch"
                             Background="Transparent"
-                            BorderThickness="0"
-                            >
+                            BorderThickness="0">
                             <StackPanel>
                                 <TextBlock Text="{Binding Title, Mode=OneTime}"
-                                           FontSize="16" FontWeight="SemiBold"/>
+                                           FontSize="16" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding Description, Mode=OneTime}"
-                                           TextWrapping="Wrap" Margin="0 4 0 0"/>
-                                <Separator Margin="0 8 0 0"/>
+                                           TextWrapping="Wrap" Margin="0 4 0 0" />
+                                <Separator Margin="0 8 0 0" />
                             </StackPanel>
                         </Button>
                     </DataTemplate>
