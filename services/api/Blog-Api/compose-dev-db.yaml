@@ -1,0 +1,29 @@
+﻿# Local Postgres for running the API with `dotnet run` (Development settings).
+# Matches ConnectionStrings:DefaultConnection in Blog-Api/appsettings.Development.json.
+#
+#   docker compose -f compose-dev-db.yaml up -d     # start
+#   docker compose -f compose-dev-db.yaml down      # stop (data kept)
+#   docker compose -f compose-dev-db.yaml down -v   # stop and wipe data (API re-seeds on next start)
+
+name: blog-api-net-dev
+
+services:
+  db-pg:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devadmin
+      POSTGRES_PASSWORD: devadmin
+      POSTGRES_DB: blog-api-net
+    ports:
+      - "5431:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "devadmin", "-d", "blog-api-net" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
