@@ -15,6 +15,9 @@
                 <DataTemplate DataType="{x:Type vm:PostsViewModel}">
                     <views:PostsView/>
                 </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
+                    <views:PostContentView/>
+                </DataTemplate>
             </Grid.Resources>
             <ContentControl Content="{Binding CurrentViewModel}"/>
         </Grid>

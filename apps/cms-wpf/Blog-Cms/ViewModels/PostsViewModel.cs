@@ -3,15 +3,20 @@
 	using System.Collections.ObjectModel;
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
+	using CommunityToolkit.Mvvm.Input;
+	using Services.Navigation;
 
 	public partial class PostsViewModel : ViewModelBase
 	{
+		private readonly INavigationService _navigationService;
+		
         [ObservableProperty]
         public partial ObservableCollection<PostSummaryResponse> Posts { get; private set; }
 
-        public PostsViewModel()
+        public PostsViewModel(INavigationService navigationService)
 		{
-            Posts = new ObservableCollection<PostSummaryResponse>();
+			_navigationService = navigationService;
+			Posts = new ObservableCollection<PostSummaryResponse>();
             Posts.Add(new PostSummaryResponse()
 			{
 				Id = Guid.NewGuid(),
@@ -28,6 +33,25 @@
 				},
 				PublishedAt = DateTimeOffset.UtcNow
 			});
+		}
+
+		[RelayCommand]
+		private void OpenPost(PostSummaryResponse postSummary)
+		{
+			PostResponse postDetails = new PostResponse()
+			{
+				Id = postSummary.Id,
+				Author = postSummary.Author,
+				Body = new string('a', 500),
+				CommentsCount = postSummary.CommentsCount,
+				Description = postSummary.Description,
+				PublishedAt = postSummary.PublishedAt,
+				ReadingTime = postSummary.ReadingTime,
+				Slug = postSummary.Slug,
+				Tags = postSummary.Tags,
+				Title = postSummary.Title
+			};
+			_navigationService.NavigateTo<PostContentViewModel>(postDetails);
 		}
 	}
 }

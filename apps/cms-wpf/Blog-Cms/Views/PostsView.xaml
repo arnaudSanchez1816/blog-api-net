@@ -18,13 +18,21 @@
             <ListView ItemsSource="{Binding Posts}" HorizontalContentAlignment="Stretch">
                 <ListView.ItemTemplate>
                     <DataTemplate DataType="{x:Type responses:PostSummaryResponse}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Title, Mode=OneTime}"
-                                       FontSize="16" FontWeight="SemiBold"/>
-                            <TextBlock Text="{Binding Description, Mode=OneTime}"
-                                       TextWrapping="Wrap" Margin="0 4 0 0"/>
-                            <Separator Margin="0 8 0 0"/>
-                        </StackPanel>
+                        <Button 
+                            Command="{Binding DataContext.OpenPostCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                            CommandParameter="{Binding}"
+                            HorizontalContentAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            >
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title, Mode=OneTime}"
+                                           FontSize="16" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Description, Mode=OneTime}"
+                                           TextWrapping="Wrap" Margin="0 4 0 0"/>
+                                <Separator Margin="0 8 0 0"/>
+                            </StackPanel>
+                        </Button>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
