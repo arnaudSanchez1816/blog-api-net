@@ -13,13 +13,13 @@
         <Grid Margin="20 10" MaxWidth="800">
             <Grid.Resources>
                 <DataTemplate DataType="{x:Type vm:PostsViewModel}">
-                    <views:PostsView/>
+                    <views:PostsView />
                 </DataTemplate>
                 <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
-                    <views:PostContentView/>
+                    <views:PostContentView />
                 </DataTemplate>
             </Grid.Resources>
-            <ContentControl Content="{Binding CurrentViewModel}"/>
+            <ContentControl Content="{Binding CurrentViewModel}" />
         </Grid>
     </ScrollViewer>
 </Window>

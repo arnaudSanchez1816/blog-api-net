@@ -4,11 +4,11 @@
              xmlns:converters="clr-namespace:BlogCms.Converters">
     <!-- No StartupUri: the main window is resolved from DI in App.xaml.cs -->
     <Application.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-        <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
         <Style TargetType="TextBlock" x:Key="Header">
-            <Setter Property="FontSize" Value="24"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="Bold" />
         </Style>
     </Application.Resources>
 </Application>

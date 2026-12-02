@@ -1,8 +1,8 @@
 ﻿namespace BlogCms.Views
 {
-    using System.Windows.Controls;
+	using System.Windows.Controls;
 
-    public partial class PostContentView : UserControl
+	public partial class PostContentView : UserControl
 	{
 		public PostContentView()
 		{

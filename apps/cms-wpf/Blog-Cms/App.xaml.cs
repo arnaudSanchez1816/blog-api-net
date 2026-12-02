@@ -1,41 +1,41 @@
-using System.Windows;
-using BlogCms.ViewModels;
-using BlogCms.Views;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-
-namespace BlogCms;
-
-using Installers;
-
-public partial class App : Application
+namespace BlogCms
 {
-    private readonly IHost _host;
+	using System.Windows;
+	using Installers;
+	using Microsoft.Extensions.DependencyInjection;
+	using Microsoft.Extensions.Hosting;
+	using ViewModels;
+	using Views;
 
-    public App()
-    {
-        HostApplicationBuilder builder = Host.CreateApplicationBuilder();
+	public partial class App : Application
+	{
+		private readonly IHost _host;
 
-        builder.Services.InstallBlogApi();
-        builder.Services.InstallNavigation();
-        builder.Services.AddSingleton<MainWindow>();
-        builder.Services.AddSingleton<MainWindowViewModel>();
+		public App()
+		{
+			HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 
-        _host = builder.Build();
-    }
+			builder.Services.InstallBlogApi();
+			builder.Services.InstallNavigation();
+			builder.Services.AddSingleton<MainWindow>();
+			builder.Services.AddSingleton<MainWindowViewModel>();
 
-    protected override async void OnStartup(StartupEventArgs e)
-    {
-        base.OnStartup(e);
-        await _host.StartAsync();
+			_host = builder.Build();
+		}
 
-        _host.Services.GetRequiredService<MainWindow>().Show();
-    }
+		protected override async void OnStartup(StartupEventArgs e)
+		{
+			base.OnStartup(e);
+			await _host.StartAsync();
 
-    protected override async void OnExit(ExitEventArgs e)
-    {
-        await _host.StopAsync();
-        _host.Dispose();
-        base.OnExit(e);
-    }
+			_host.Services.GetRequiredService<MainWindow>().Show();
+		}
+
+		protected override async void OnExit(ExitEventArgs e)
+		{
+			await _host.StopAsync();
+			_host.Dispose();
+			base.OnExit(e);
+		}
+	}
 }

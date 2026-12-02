@@ -6,19 +6,15 @@
 	public class NavigationService : INavigationService
 	{
 		private readonly IServiceProvider _serviceProvider;
-		
-		public ViewModelBase? CurrentViewModel
-		{
-			get;
-			private set;
-		}
 
-		public event Action<ViewModelBase>? CurrentViewModelChanged;
-		
 		public NavigationService(IServiceProvider serviceProvider)
 		{
 			_serviceProvider = serviceProvider;
 		}
+
+		public ViewModelBase? CurrentViewModel { get; private set; }
+
+		public event Action<ViewModelBase>? CurrentViewModelChanged;
 
 		public void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase
 		{

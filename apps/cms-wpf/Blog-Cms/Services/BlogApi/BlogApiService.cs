@@ -21,7 +21,8 @@
 
 		public async Task<GetPostsResponse> GetPostsAsync(CancellationToken ct = default)
 		{
-			GetPostsResponse? getPostsResponse = await _httpClient.GetFromJsonAsync<GetPostsResponse>("api/v1/posts", ct);
+			GetPostsResponse? getPostsResponse =
+				await _httpClient.GetFromJsonAsync<GetPostsResponse>("api/v1/posts", ct);
 			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the API.");
 		}
 	}

@@ -15,13 +15,25 @@
 		[NotifyPropertyChangedFor(nameof(Title), nameof(Body), nameof(PublicationDate), nameof(ReadingTime))]
 		public partial PostResponse? PostDetails { get; private set; }
 
-		public string Title => PostDetails?.Title ?? string.Empty;
-		public string Body => PostDetails?.Body ?? string.Empty;
+		public string Title
+		{
+			get => PostDetails?.Title ?? string.Empty;
+		}
 
-		public string PublicationDate =>
-			PostDetails is null ? string.Empty : PostDetails.PublishedAt?.ToString("d") ?? "Unpublished";
+		public string Body
+		{
+			get => PostDetails?.Body ?? string.Empty;
+		}
 
-		public string ReadingTime => PostDetails is null ? string.Empty : $"{PostDetails.ReadingTime} min read";
+		public string PublicationDate
+		{
+			get => PostDetails is null ? string.Empty : PostDetails.PublishedAt?.ToString("d") ?? "Unpublished";
+		}
+
+		public string ReadingTime
+		{
+			get => PostDetails is null ? string.Empty : $"{PostDetails.ReadingTime} min read";
+		}
 
 		[ObservableProperty]
 		public partial string? ErrorMessage { get; private set; }
