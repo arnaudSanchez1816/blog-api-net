@@ -2,9 +2,9 @@
 {
 	using System.Windows.Controls;
 
-	public partial class PostsView : UserControl
+	public partial class PostListingView : UserControl
 	{
-		public PostsView()
+		public PostListingView()
 		{
 			InitializeComponent();
 		}

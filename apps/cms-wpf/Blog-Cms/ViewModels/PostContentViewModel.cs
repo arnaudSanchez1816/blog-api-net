@@ -3,6 +3,7 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Microsoft.Extensions.Logging;
 	using Services.BlogApi;
 	using Services.Navigation;
 
@@ -10,6 +11,7 @@
 	{
 		private readonly IBlogApiService _apiService;
 		private readonly INavigationService _navigationService;
+		private readonly ILogger<PostContentViewModel> _logger;
 
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(Title), nameof(Body), nameof(PublicationDate), nameof(ReadingTime))]
@@ -38,9 +40,14 @@
 		[ObservableProperty]
 		public partial string? ErrorMessage { get; private set; }
 
-		public PostContentViewModel(INavigationService navigationService, IBlogApiService apiService, string postSlug)
+		[ObservableProperty]
+		public partial PostContentState State { get; private set; }
+
+		public PostContentViewModel(INavigationService navigationService, IBlogApiService apiService, string postSlug,
+			ILogger<PostContentViewModel> logger)
 		{
 			_apiService = apiService;
+			_logger = logger;
 			_navigationService = navigationService;
 			LoadPostDetailsCommand.Execute(postSlug);
 		}
@@ -48,22 +55,32 @@
 		[RelayCommand]
 		private async Task LoadPostDetails(string slug)
 		{
+			State = PostContentState.Loading;
 			ErrorMessage = null;
 			try
 			{
 				PostDetails = await _apiService.GetPostAsync(slug);
+				State = PostContentState.Loaded;
 			}
 			catch (Exception e)
 			{
+				State = PostContentState.Error;
 				ErrorMessage = $"Failed to load post content: {e.Message}";
-				Console.Error.WriteLine(e);
+				_logger.LogError(e, "Failed to load post details.");
 			}
 		}
 
 		[RelayCommand]
 		private void GoBack()
 		{
-			_navigationService.NavigateTo<PostsViewModel>();
+			_navigationService.NavigateTo<PostListingViewModel>();
+		}
+
+		public enum PostContentState
+		{
+			Loading,
+			Error,
+			Loaded
 		}
 	}
 }

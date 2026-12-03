@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:md="http://schemas.lepo.co/wpfui/2022/xaml/markdown"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             xmlns:converters="clr-namespace:BlogCms.Converters">
+             xmlns:converters="clr-namespace:BlogCms.Converters"
+             xmlns:loadingSpinner="clr-namespace:BlogCms.Controls.LoadingSpinner">
     <!-- No StartupUri: the main window is resolved from DI in App.xaml.cs -->
     <Application.Resources>
         <ResourceDictionary>
@@ -15,9 +16,17 @@
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
             <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
-            <Style TargetType="TextBlock" x:Key="Header">
-                <Setter Property="FontSize" Value="24" />
-                <Setter Property="FontWeight" Value="Bold" />
+            <Style TargetType="ui:TextBlock" x:Key="Header">
+                <Setter Property="FontTypography" Value="Title" />
+            </Style>
+            <Style TargetType="loadingSpinner:LoadingSpinner">
+                <Setter Property="IsLoading" Value="True" />
+                <Setter Property="Thickness" Value="3" />
+                <Setter Property="Diameter" Value="50" />
+                <Setter Property="Color" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style TargetType="TextBlock" x:Key="ErrorMessage">
+                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

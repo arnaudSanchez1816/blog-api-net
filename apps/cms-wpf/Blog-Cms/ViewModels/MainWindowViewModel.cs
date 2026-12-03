@@ -15,7 +15,7 @@ namespace BlogCms.ViewModels
 		{
 			_navigationService = navigationService;
 			_navigationService.CurrentViewModelChanged += OnCurrentViewModelChanged;
-			_navigationService.NavigateTo<PostsViewModel>();
+			_navigationService.NavigateTo<PostListingViewModel>();
 		}
 
 		private void OnCurrentViewModelChanged(ViewModelBase viewModel)

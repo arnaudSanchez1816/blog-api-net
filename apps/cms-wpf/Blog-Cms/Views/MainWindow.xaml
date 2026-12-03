@@ -12,8 +12,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="20 10" MaxWidth="800">
             <Grid.Resources>
-                <DataTemplate DataType="{x:Type vm:PostsViewModel}">
-                    <views:PostsView />
+                <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
+                    <views:PostListingView />
                 </DataTemplate>
                 <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
                     <views:PostContentView />
