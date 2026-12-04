@@ -73,7 +73,7 @@
 		[RelayCommand]
 		private void GoBack()
 		{
-			_navigationService.NavigateTo<PostListingViewModel>();
+			_navigationService.GoBack();
 		}
 
 		public enum PostContentState
