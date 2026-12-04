@@ -25,5 +25,11 @@
 				await _httpClient.GetFromJsonAsync<GetPostsResponse>("api/v1/posts", ct);
 			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the API.");
 		}
+
+		public async Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default)
+		{
+			GetTagsResponse? getTagsResponse = await _httpClient.GetFromJsonAsync<GetTagsResponse>("api/v1/tags", ct);
+			return getTagsResponse ?? throw new InvalidOperationException("Empty response from the API.");
+		}
 	}
 }

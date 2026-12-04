@@ -7,5 +7,7 @@
 		public Task<PostResponse> GetPostAsync(string slug, CancellationToken ct = default);
 
 		public Task<GetPostsResponse> GetPostsAsync(CancellationToken ct = default);
+
+		public Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default);
 	}
 }
