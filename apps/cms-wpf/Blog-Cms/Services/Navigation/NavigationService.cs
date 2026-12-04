@@ -63,5 +63,14 @@
 
 			CurrentViewModelChanged?.Invoke(CurrentViewModel);
 		}
+
+		public void Clear()
+		{
+			while (_navigationStack.Count > 0)
+			{
+				ViewModelBase vm = _navigationStack.Pop();
+				vm.Dispose();
+			}
+		}
 	}
 }

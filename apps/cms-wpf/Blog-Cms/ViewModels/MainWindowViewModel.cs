@@ -1,86 +1,54 @@
 namespace BlogCms.ViewModels
 {
 	using CommunityToolkit.Mvvm.ComponentModel;
-	using CommunityToolkit.Mvvm.Input;
-	using Services.Navigation;
-	using Wpf.Ui.Controls;
+	using Microsoft.Extensions.DependencyInjection;
+	using Services.AuthService;
 
 	public partial class MainWindowViewModel : ViewModelBase
 	{
-		private readonly INavigationService _navigationService;
+		private readonly IServiceScopeFactory _scopeFactory;
+		private readonly IAuthService _authService;
 
-		public IReadOnlyList<NavigationItem> NavigationItems { get; }
-
-		public ViewModelBase? CurrentViewModel
-		{
-			get => _navigationService.CurrentViewModel;
-		}
-
-		private bool CanGoBack
-		{
-			get => _navigationService.CanGoBack;
-		}
+		private IServiceScope? _currentScope;
 
 		[ObservableProperty]
-		public partial NavigationItem? SelectedNavigationItem { get; set; }
+		public partial ViewModelBase? LoggedInStatusViewModel { get; private set; }
 
-		public MainWindowViewModel(INavigationService navigationService)
+		public MainWindowViewModel(IAuthService authService,
+			IServiceScopeFactory scopeFactory)
 		{
-			NavigationItems =
-			[
-				new NavigationItem
-				{
-					Title = "Home",
-					Icon = SymbolRegular.Home24,
-					NavigateCallback = (n) => n.SetNavigationRoot<HomepageViewModel>()
-				},
-				new NavigationItem
-				{
-					Title = "Posts",
-					Icon = SymbolRegular.Document24,
-					NavigateCallback = (n) => n.SetNavigationRoot<PostListingViewModel>()
-				},
-				new NavigationItem
-				{
-					Title = "Tags",
-					Icon = SymbolRegular.Tag24,
-					NavigateCallback = (n) => n.SetNavigationRoot<TagListingViewModel>()
-				}
-			];
-
-			_navigationService = navigationService;
-			_navigationService.CurrentViewModelChanged += OnCurrentViewModelChanged;
-			SelectedNavigationItem = NavigationItems[0];
+			_authService = authService;
+			_scopeFactory = scopeFactory;
+			_authService.LoggedInStatusChanged += OnLoggedInStatusChanged;
+			OnLoggedInStatusChanged(_authService.IsLoggedIn);
 		}
 
-		private void OnCurrentViewModelChanged(ViewModelBase viewModel)
+		private void OnLoggedInStatusChanged(bool isLoggedIn)
 		{
-			OnPropertyChanged(nameof(CurrentViewModel));
-			GoBackCommand.NotifyCanExecuteChanged();
+			if (isLoggedIn)
+			{
+				ChangeScope<LoggedInShellViewModel>();
+			}
+			else
+			{
+				ChangeScope<LoginViewModel>();
+			}
 		}
 
-		partial void OnSelectedNavigationItemChanged(NavigationItem? value)
+		private void ChangeScope<TViewModel>() where TViewModel : ViewModelBase
 		{
-			value?.NavigateCallback(_navigationService);
+			IServiceScope newScope = _scopeFactory.CreateScope();
+			LoggedInStatusViewModel = newScope.ServiceProvider.GetRequiredService<TViewModel>();
+
+			_currentScope?.Dispose();
+			_currentScope = newScope;
 		}
 
 		public override void Dispose()
 		{
-			_navigationService.CurrentViewModelChanged -= OnCurrentViewModelChanged;
+			_authService.LoggedInStatusChanged -= OnLoggedInStatusChanged;
+			_currentScope?.Dispose();
 			base.Dispose();
-		}
-
-		[RelayCommand(CanExecute = nameof(CanGoBack))]
-		private void GoBack()
-		{
-			_navigationService.GoBack();
-		}
-
-		public record NavigationItem
-		{
-			public required string Title { get; init; }
-			public required SymbolRegular Icon { get; init; }
-			public required Action<INavigationService> NavigateCallback { get; init; }
 		}
 	}
 }

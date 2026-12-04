@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="BlogCms.Views.LoggedInShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:BlogCms.Views"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:BlogCms.ViewModels"
+             xmlns:views="clr-namespace:BlogCms.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300"
+             d:DataContext="{d:DesignInstance vm:LoggedInShellViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <DockPanel Grid.Column="0">
+            <ui:Button DockPanel.Dock="Top"
+                       Command="{Binding GoBackCommand}"
+                       Style="{StaticResource BasePaneButtonStyle}"
+                       Icon="{ui:SymbolIcon ArrowLeft24}"
+                       ToolTip="Back"
+                       HorizontalAlignment="Left"
+                       Margin="4" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ListBox ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedNavigationItem}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="{Binding Icon}" />
+                                <TextBlock Text="{Binding Title}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </ScrollViewer>
+        </DockPanel>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.Resources>
+                    <DataTemplate DataType="{x:Type vm:HomepageViewModel}">
+                        <views:HomepageView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
+                        <views:PostListingView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
+                        <views:PostContentView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:TagListingViewModel}">
+                        <views:TagListingView />
+                    </DataTemplate>
+                </Grid.Resources>
+                <ContentControl Content="{Binding CurrentViewModel}" />
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

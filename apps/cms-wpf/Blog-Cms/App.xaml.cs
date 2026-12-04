@@ -15,10 +15,15 @@ namespace BlogCms
 		{
 			HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 
-			builder.Services.InstallBlogApi();
+			builder.Services.InstallBlogApiClient();
 			builder.Services.InstallNavigation();
+			builder.Services.InstallAuthentication();
 			builder.Services.AddSingleton<MainWindow>();
 			builder.Services.AddSingleton<MainWindowViewModel>();
+			
+			// Both scoped since the MainWindowViewModel will create a different scope depending on the AuthService loggedIn status
+			builder.Services.AddScoped<LoginViewModel>();
+			builder.Services.AddScoped<LoggedInShellViewModel>();
 
 			_host = builder.Build();
 		}

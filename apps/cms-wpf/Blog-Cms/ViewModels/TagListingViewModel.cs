@@ -11,7 +11,7 @@
 	public partial class TagListingViewModel : ViewModelBase
 	{
 		private readonly INavigationService _navigationService;
-		private readonly IBlogApiService _apiService;
+		private readonly IBlogApiClient _apiClient;
 		private readonly ILogger<TagListingViewModel> _logger;
 
 		[ObservableProperty]
@@ -24,11 +24,11 @@
 		public partial TagListingState State { get; private set; }
 
 		public TagListingViewModel(INavigationService navigationService, ILogger<TagListingViewModel> logger,
-			IBlogApiService apiService)
+			IBlogApiClient apiClient)
 		{
 			_navigationService = navigationService;
 			_logger = logger;
-			_apiService = apiService;
+			_apiClient = apiClient;
 			LoadTagsCommand.Execute(null);
 		}
 
@@ -39,7 +39,7 @@
 			ErrorMessage = null;
 			try
 			{
-				GetTagsResponse tagsResponse = await _apiService.GetTagsAsync();
+				GetTagsResponse tagsResponse = await _apiClient.GetTagsAsync();
 				Tags = new ObservableCollection<TagResponse>(tagsResponse.Tags);
 				State = tagsResponse.Tags.Count > 0 ? TagListingState.Loaded : TagListingState.Loading;
 			}

@@ -11,5 +11,6 @@
 		void SetNavigationRoot<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase;
 		void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase;
 		void GoBack();
+		void Clear();
 	}
 }

@@ -11,7 +11,7 @@
 	public partial class PostListingViewModel : ViewModelBase
 	{
 		private readonly INavigationService _navigationService;
-		private readonly IBlogApiService _service;
+		private readonly IBlogApiClient _client;
 		private readonly ILogger<PostListingViewModel> _logger;
 
 		[ObservableProperty]
@@ -23,11 +23,11 @@
 		[ObservableProperty]
 		public partial PostsListState State { get; private set; }
 
-		public PostListingViewModel(INavigationService navigationService, IBlogApiService service,
+		public PostListingViewModel(INavigationService navigationService, IBlogApiClient client,
 			ILogger<PostListingViewModel> logger)
 		{
 			_navigationService = navigationService;
-			_service = service;
+			_client = client;
 			_logger = logger;
 			LoadPostsCommand.Execute(null);
 		}
@@ -39,7 +39,7 @@
 			State = PostsListState.Loading;
 			try
 			{
-				GetPostsResponse getPostsResponse = await _service.GetPostsAsync();
+				GetPostsResponse getPostsResponse = await _client.GetPostsAsync();
 				Posts = new ObservableCollection<PostSummaryResponse>(getPostsResponse.Posts);
 				State = Posts.Count > 0 ? PostsListState.Loaded : PostsListState.Empty;
 			}

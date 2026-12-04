@@ -3,12 +3,13 @@
 	using System.Net.Http;
 	using System.Net.Http.Json;
 	using global::BlogApi.Contracts.V1.Responses;
+	using Models;
 
-	public class BlogApiService : IBlogApiService
+	public class BlogApiClient : IBlogApiClient
 	{
 		private readonly HttpClient _httpClient;
 
-		public BlogApiService(HttpClient httpClient)
+		public BlogApiClient(HttpClient httpClient)
 		{
 			_httpClient = httpClient;
 		}
@@ -30,6 +31,18 @@
 		{
 			GetTagsResponse? getTagsResponse = await _httpClient.GetFromJsonAsync<GetTagsResponse>("api/v1/tags", ct);
 			return getTagsResponse ?? throw new InvalidOperationException("Empty response from the API.");
+		}
+
+		public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
+		{
+			HttpResponseMessage responseMessage = await _httpClient.PostAsJsonAsync("api/v1/auth/login", request, ct);
+			if (responseMessage.IsSuccessStatusCode == false)
+			{
+				throw new Exception("Failed to login");
+			}
+
+			LoginResponse? loginResponse = await responseMessage.Content.ReadFromJsonAsync<LoginResponse>(ct);
+			return loginResponse ?? throw new InvalidOperationException("Empty response from the API.");
 		}
 	}
 }

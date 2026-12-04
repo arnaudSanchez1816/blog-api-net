@@ -11,50 +11,17 @@
         Background="{DynamicResource ApplicationBackgroundBrush}"
         Title="Blog-CMS" Height="800" Width="1100"
         WindowStartupLocation="CenterScreen">
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <DockPanel Grid.Column="0">
-            <ui:Button DockPanel.Dock="Top"
-                       Command="{Binding GoBackCommand}"
-                       Style="{StaticResource BasePaneButtonStyle}"
-                       Icon="{ui:SymbolIcon ArrowLeft24}"
-                       ToolTip="Back"
-                       HorizontalAlignment="Left"
-                       Margin="4" />
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ListBox ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedNavigationItem}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="{Binding Icon}" />
-                                <TextBlock Text="{Binding Title}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </ScrollViewer>
-        </DockPanel>
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <Grid>
-                <Grid.Resources>
-                    <DataTemplate DataType="{x:Type vm:HomepageViewModel}">
-                        <views:HomepageView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
-                        <views:PostListingView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
-                        <views:PostContentView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:TagListingViewModel}">
-                        <views:TagListingView />
-                    </DataTemplate>
-                </Grid.Resources>
-                <ContentControl Content="{Binding CurrentViewModel}" />
-            </Grid>
-        </ScrollViewer>
-    </Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="20 10">
+            <Grid.Resources>
+                <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                    <views:LoginView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:LoggedInShellViewModel}">
+                    <views:LoggedInShellView />
+                </DataTemplate>
+            </Grid.Resources>
+            <ContentControl Content="{Binding LoggedInStatusViewModel}" />
+        </Grid>
+    </ScrollViewer>
 </Window>

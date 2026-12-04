@@ -7,7 +7,8 @@
 	{
 		public static IServiceCollection InstallNavigation(this IServiceCollection services)
 		{
-			services.AddSingleton<INavigationService, NavigationService>();
+			// Scoped since this service is only relevant inside the scope where AuthService.IsLoggedIn is true
+			services.AddScoped<INavigationService, NavigationService>();
 			return services;
 		}
 	}

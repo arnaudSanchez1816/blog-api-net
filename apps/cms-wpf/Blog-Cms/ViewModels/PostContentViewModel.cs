@@ -9,7 +9,7 @@
 
 	public partial class PostContentViewModel : ViewModelBase
 	{
-		private readonly IBlogApiService _apiService;
+		private readonly IBlogApiClient _apiClient;
 		private readonly INavigationService _navigationService;
 		private readonly ILogger<PostContentViewModel> _logger;
 
@@ -43,10 +43,10 @@
 		[ObservableProperty]
 		public partial PostContentState State { get; private set; }
 
-		public PostContentViewModel(INavigationService navigationService, IBlogApiService apiService, string postSlug,
+		public PostContentViewModel(INavigationService navigationService, IBlogApiClient apiClient, string postSlug,
 			ILogger<PostContentViewModel> logger)
 		{
-			_apiService = apiService;
+			_apiClient = apiClient;
 			_logger = logger;
 			_navigationService = navigationService;
 			LoadPostDetailsCommand.Execute(postSlug);
@@ -59,7 +59,7 @@
 			ErrorMessage = null;
 			try
 			{
-				PostDetails = await _apiService.GetPostAsync(slug);
+				PostDetails = await _apiClient.GetPostAsync(slug);
 				State = PostContentState.Loaded;
 			}
 			catch (Exception e)
