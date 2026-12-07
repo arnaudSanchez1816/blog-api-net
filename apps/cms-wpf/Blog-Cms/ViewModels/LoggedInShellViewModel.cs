@@ -44,6 +44,12 @@
 				},
 				new NavigationItem
 				{
+					Title = "My Posts",
+					Icon = SymbolRegular.Document24,
+					NavigateCallback = (n) => n.SetNavigationRoot<MyPostsListingViewModel>()
+				},
+				new NavigationItem
+				{
 					Title = "Tags",
 					Icon = SymbolRegular.Tag24,
 					NavigateCallback = (n) => n.SetNavigationRoot<TagListingViewModel>()

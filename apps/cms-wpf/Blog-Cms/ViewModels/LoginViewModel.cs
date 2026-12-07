@@ -14,10 +14,14 @@
 		[ObservableProperty]
 		public partial string? Email { get; set; }
 
-		[ObservableProperty, NotifyPropertyChangedFor(nameof(HasErrorMessage))]
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasErrorMessage))]
 		public partial string? ErrorMessage { get; private set; }
 
-		public bool HasErrorMessage => string.IsNullOrEmpty(ErrorMessage) == false;
+		public bool HasErrorMessage
+		{
+			get => string.IsNullOrEmpty(ErrorMessage) == false;
+		}
 
 		public LoginViewModel(ILogger<LoginViewModel> logger, IAuthService authService)
 		{

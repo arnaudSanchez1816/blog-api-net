@@ -1,8 +1,8 @@
 ﻿namespace BlogCms.Views
 {
-    using System.Windows.Controls;
+	using System.Windows.Controls;
 
-    public partial class LoginView : UserControl
+	public partial class LoginView : UserControl
 	{
 		public LoginView()
 		{

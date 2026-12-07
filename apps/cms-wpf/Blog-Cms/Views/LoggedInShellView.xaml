@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:BlogCms.Views"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:BlogCms.ViewModels"
              xmlns:views="clr-namespace:BlogCms.Views"
@@ -43,6 +42,9 @@
                         <views:HomepageView />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
+                        <views:PostListingView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:MyPostsListingViewModel}">
                         <views:PostListingView />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PostContentViewModel}">

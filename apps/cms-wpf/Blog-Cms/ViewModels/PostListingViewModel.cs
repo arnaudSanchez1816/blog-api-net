@@ -1,68 +1,23 @@
 ﻿namespace BlogCms.ViewModels
 {
-	using System.Collections.ObjectModel;
 	using BlogApi.Contracts.V1.Responses;
-	using CommunityToolkit.Mvvm.ComponentModel;
-	using CommunityToolkit.Mvvm.Input;
 	using Microsoft.Extensions.Logging;
 	using Services.BlogApi;
 	using Services.Navigation;
 
-	public partial class PostListingViewModel : ViewModelBase
+	public class PostListingViewModel : PostListingViewModelBase
 	{
-		private readonly INavigationService _navigationService;
-		private readonly IBlogApiClient _client;
-		private readonly ILogger<PostListingViewModel> _logger;
-
-		[ObservableProperty]
-		public partial ObservableCollection<PostSummaryResponse>? Posts { get; private set; }
-
-		[ObservableProperty]
-		public partial string? ErrorMessage { get; private set; }
-
-		[ObservableProperty]
-		public partial PostsListState State { get; private set; }
-
-		public PostListingViewModel(INavigationService navigationService, IBlogApiClient client,
-			ILogger<PostListingViewModel> logger)
+		private readonly IBlogApiClient _apiClient;
+		
+		public PostListingViewModel(INavigationService navigationService, ILogger<PostListingViewModel> logger,
+			IBlogApiClient apiClient) : base(navigationService, logger)
 		{
-			_navigationService = navigationService;
-			_client = client;
-			_logger = logger;
-			LoadPostsCommand.Execute(null);
+			_apiClient = apiClient;
 		}
 
-		[RelayCommand]
-		private async Task LoadPosts()
+		protected override async Task<GetPostsResponse> FetchPostsAsync(CancellationToken ct)
 		{
-			ErrorMessage = null;
-			State = PostsListState.Loading;
-			try
-			{
-				GetPostsResponse getPostsResponse = await _client.GetPostsAsync();
-				Posts = new ObservableCollection<PostSummaryResponse>(getPostsResponse.Posts);
-				State = Posts.Count > 0 ? PostsListState.Loaded : PostsListState.Empty;
-			}
-			catch (Exception e)
-			{
-				ErrorMessage = $"Failed to load posts: {e.Message}";
-				_logger.LogError(e, "Failed to load posts.");
-				State = PostsListState.Error;
-			}
-		}
-
-		[RelayCommand]
-		private void OpenPost(PostSummaryResponse postSummary)
-		{
-			_navigationService.NavigateTo<PostContentViewModel>(postSummary.Slug);
-		}
-
-		public enum PostsListState
-		{
-			Loading,
-			Error,
-			Empty,
-			Loaded
+			return await _apiClient.GetPostsAsync(ct);
 		}
 	}
 }

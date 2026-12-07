@@ -23,7 +23,7 @@
                         <Setter Property="Visibility" Value="Hidden" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:PostListingViewModel+PostsListState.Loading}">
+                                         Value="{x:Static viewModels:PostListingViewModelBase+PostsListState.Loading}">
                                 <Setter Property="Visibility" Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -37,7 +37,7 @@
                         <Setter Property="Visibility" Value="Hidden" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:PostListingViewModel+PostsListState.Error}">
+                                         Value="{x:Static viewModels:PostListingViewModelBase+PostsListState.Error}">
                                 <Setter Property="Visibility" Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -55,7 +55,7 @@
                         <Setter Property="Visibility" Value="Hidden" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:PostListingViewModel+PostsListState.Empty}">
+                                         Value="{x:Static viewModels:PostListingViewModelBase+PostsListState.Empty}">
                                 <Setter Property="Visibility" Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -69,7 +69,7 @@
                         <Setter Property="Visibility" Value="Hidden" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:PostListingViewModel+PostsListState.Loaded}">
+                                         Value="{x:Static viewModels:PostListingViewModelBase+PostsListState.Loaded}">
                                 <Setter Property="Visibility" Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
