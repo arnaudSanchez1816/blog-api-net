@@ -35,6 +35,10 @@
 			}
 
 			TViewModel rootViewModel = ActivatorUtilities.CreateInstance<TViewModel>(_serviceProvider, parameters);
+			if (rootViewModel is INavigationAware navigationAware)
+			{
+				navigationAware.OnNavigatedTo();
+			}
 			_navigationStack.Push(rootViewModel);
 			CurrentViewModelChanged?.Invoke(rootViewModel);
 		}
@@ -42,6 +46,10 @@
 		public void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase
 		{
 			TViewModel newViewModel = ActivatorUtilities.CreateInstance<TViewModel>(_serviceProvider, parameters);
+			if (newViewModel is INavigationAware navigationAware)
+			{
+				navigationAware.OnNavigatedTo();
+			}
 			_navigationStack.Push(newViewModel);
 			CurrentViewModelChanged?.Invoke(newViewModel);
 		}
