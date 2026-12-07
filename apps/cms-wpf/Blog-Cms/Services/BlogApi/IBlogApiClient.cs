@@ -1,5 +1,6 @@
 ﻿namespace BlogCms.Services.BlogApi
 {
+	using global::BlogApi.Contracts.V1.Requests.Queries;
 	using global::BlogApi.Contracts.V1.Responses;
 	using Models;
 
@@ -9,8 +10,11 @@
 
 		public Task<GetPostsResponse> GetPostsAsync(CancellationToken ct = default);
 
+		public Task<GetPostsResponse> GetOwnedPostsAsync(string accessToken, GetPostsFilterQuery? filterQuery = null,
+			PaginationQuery? paginationQuery = null, CancellationToken ct = default);
+
 		public Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default);
-		
+
 		public Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default);
 	}
 }

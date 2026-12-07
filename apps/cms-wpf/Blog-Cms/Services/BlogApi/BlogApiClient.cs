@@ -1,7 +1,12 @@
 ﻿namespace BlogCms.Services.BlogApi
 {
+	using System.Collections.Specialized;
 	using System.Net.Http;
+	using System.Net.Http.Headers;
 	using System.Net.Http.Json;
+	using System.Web;
+	using global::BlogApi.Contracts.V1.Requests.Queries;
+	using global::BlogApi.Contracts.V1.Requests;
 	using global::BlogApi.Contracts.V1.Responses;
 	using Models;
 
@@ -25,6 +30,46 @@
 			GetPostsResponse? getPostsResponse =
 				await _httpClient.GetFromJsonAsync<GetPostsResponse>("api/v1/posts", ct);
 			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the API.");
+		}
+
+		public async Task<GetPostsResponse> GetOwnedPostsAsync(string accessToken,
+			GetPostsFilterQuery? filterQuery = null,
+			PaginationQuery? paginationQuery = null, CancellationToken ct = default)
+		{
+			NameValueCollection queryString = HttpUtility.ParseQueryString(string.Empty);
+			if (filterQuery != null)
+			{
+				if (string.IsNullOrEmpty(filterQuery.Q) == false)
+				{
+					queryString["q"] = filterQuery.Q;
+				}
+
+				queryString["sortBy"] = filterQuery.SortBy.ToQueryString();
+				foreach (string tag in filterQuery.Tags ?? [])
+				{
+					queryString.Add("tags", tag);
+				}
+			}
+
+			if (paginationQuery != null)
+			{
+				queryString["pageNumber"] = paginationQuery.PageNumber.ToString();
+				queryString["pageSize"] = paginationQuery.PageSize.ToString();
+			}
+
+			string url = "api/v1/users/me/posts";
+			if (queryString.Count > 0)
+			{
+				url += $"?{queryString}";
+			}
+
+			HttpRequestMessage request = new HttpRequestMessage();
+			request.Method = HttpMethod.Get;
+			request.RequestUri = new Uri(_httpClient.BaseAddress!, url);
+			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+			HttpResponseMessage responseMessage = await _httpClient.SendAsync(request, ct);
+			GetPostsResponse? getPostsResponse = await responseMessage.Content.ReadFromJsonAsync<GetPostsResponse>(ct);
+			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the api.");
 		}
 
 		public async Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default)
