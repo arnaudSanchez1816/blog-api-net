@@ -6,7 +6,7 @@ using BlogApi.Contracts.V1.Requests;
 using BlogApi.Contracts.V1.Responses;
 using BlogApi.Data;
 using BlogApi.Domain;
-using BlogApi.Integration.Extensions;
+using BlogApi.Extensions;
 using BlogApi.Options;
 using BlogApi.Repositories.Comments;
 using BlogApi.Repositories.Posts;

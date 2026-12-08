@@ -5,7 +5,7 @@ using BlogApi.Authorization;
 using BlogApi.Contracts.V1.Requests;
 using BlogApi.Contracts.V1.Responses;
 using BlogApi.Domain;
-using BlogApi.Integration.Extensions;
+using BlogApi.Extensions;
 using BlogApi.Repositories.Tags;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using AwesomeAssertions;
 using BlogApi.Contracts.V1.Responses;
 using BlogApi.Domain;
-using BlogApi.Integration.Extensions;
+using BlogApi.Extensions;
 using BlogApi.Repositories.Posts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
