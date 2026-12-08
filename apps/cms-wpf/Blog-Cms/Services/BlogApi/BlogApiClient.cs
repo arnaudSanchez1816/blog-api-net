@@ -8,6 +8,7 @@
 	using global::BlogApi.Contracts.V1.Requests.Queries;
 	using global::BlogApi.Contracts.V1.Requests;
 	using global::BlogApi.Contracts.V1.Responses;
+	using global::BlogApi.Extensions;
 	using Models;
 
 	public class BlogApiClient : IBlogApiClient
@@ -63,13 +64,23 @@
 				url += $"?{queryString}";
 			}
 
-			HttpRequestMessage request = new HttpRequestMessage();
-			request.Method = HttpMethod.Get;
-			request.RequestUri = new Uri(_httpClient.BaseAddress!, url);
-			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-			HttpResponseMessage responseMessage = await _httpClient.SendAsync(request, ct);
+			HttpResponseMessage responseMessage = await _httpClient.GetWithBearerAsync(url, accessToken, ct);
 			GetPostsResponse? getPostsResponse = await responseMessage.Content.ReadFromJsonAsync<GetPostsResponse>(ct);
 			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the api.");
+		}
+
+		public async Task<TagResponse> CreateTagAsync(string accessToken, CreateTagRequest createTagRequest,
+			CancellationToken ct = default)
+		{
+			HttpResponseMessage responseMessage =
+				await _httpClient.PostWithBearerAsJsonAsync("api/v1/tags", createTagRequest, accessToken, ct);
+			if (responseMessage.IsSuccessStatusCode == false)
+			{
+				throw new Exception($"Failed to create tag: {responseMessage}");
+			}
+
+			TagResponse? tagResponse = await responseMessage.Content.ReadFromJsonAsync<TagResponse>(ct);
+			return tagResponse ?? throw new InvalidOperationException("Empty response from the api");
 		}
 
 		public async Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default)

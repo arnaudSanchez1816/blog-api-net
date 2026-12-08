@@ -53,6 +53,9 @@
                     <DataTemplate DataType="{x:Type vm:TagListingViewModel}">
                         <views:TagListingView />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:CreateTagViewModel}">
+                        <views:CreateTagView />
+                    </DataTemplate>
                 </Grid.Resources>
                 <ContentControl Content="{Binding CurrentViewModel}" />
             </Grid>

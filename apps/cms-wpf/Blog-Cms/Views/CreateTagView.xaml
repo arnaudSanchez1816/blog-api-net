@@ -1,0 +1,33 @@
+﻿<UserControl x:Class="BlogCms.Views.CreateTagView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:CreateTagViewModel}"
+             d:DesignHeight="300" d:DesignWidth="300">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TextBlock Grid.Row="0" Text="Create Tag" Style="{StaticResource Header}" />
+        <StackPanel Grid.Row="1" Orientation="Vertical">
+            <Label Content="_Name" Target="TextBoxTagName" />
+            <ui:TextBox Name="TextBoxTagName" Text="{Binding TagName}" MaxLength="30" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Vertical">
+            <Label Content="_Name" Target="TextBoxTagSlug" />
+            <ui:TextBox Name="TextBoxTagSlug" Text="{Binding TagSlug}" MaxLength="30" />
+        </StackPanel>
+        <StackPanel Grid.Row="3" Orientation="Vertical">
+            <ui:Button Content="Create Tag" Command="{Binding CreateNewTagCommand}" />
+            <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorMessage}"
+                       Visibility="{Binding HasErrorMessage, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

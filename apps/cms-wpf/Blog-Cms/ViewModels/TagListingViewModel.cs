@@ -51,6 +51,12 @@
 			}
 		}
 
+		[RelayCommand]
+		private void CreateTag()
+		{
+			_navigationService.NavigateTo<CreateTagViewModel>();
+		}
+
 		public enum TagListingState
 		{
 			Loading,

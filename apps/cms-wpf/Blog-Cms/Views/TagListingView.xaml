@@ -3,11 +3,93 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
+             xmlns:responses="clr-namespace:BlogApi.Contracts.V1.Responses;assembly=Blog-Api.Contracts"
+             xmlns:loadingSpinner="clr-namespace:BlogCms.Controls.LoadingSpinner"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:TagListingViewModel}">
     <Grid>
-        <TextBlock Text="Tag listing view" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TextBlock Grid.Row="0" Style="{StaticResource Header}" Text="Tags" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <ui:Button Content="Add new tag" Appearance="Primary" Command="{Binding CreateTagCommand}" />
+        </StackPanel>
+        <Grid Grid.Row="2" Margin="0 25 0 0">
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Hidden" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding State}"
+                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Loading}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <loadingSpinner:LoadingSpinner IsLoading="True" />
+            </StackPanel>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Hidden" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding State}"
+                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Error}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Style="{StaticResource ErrorMessage}" />
+                <Button
+                    Content="Retry"
+                    Command="{Binding LoadTagsCommand}"
+                    Margin="0 6 0 0" />
+            </StackPanel>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Hidden" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding State}"
+                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Empty}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="No tags found." />
+            </StackPanel>
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Hidden" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding State}"
+                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Loaded}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <ListView ItemsSource="{Binding Tags}">
+                    <ListView.View>
+                        <GridView d:DataContext="{d:DesignInstance responses:TagResponse}">
+                            <GridViewColumn Header="Id" DisplayMemberBinding="{Binding Id}" />
+                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" />
+                            <GridViewColumn Header="Slug" DisplayMemberBinding="{Binding Slug}" />
+                            <GridViewColumn Header="Times used" DisplayMemberBinding="{Binding Source='0'}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Grid>
     </Grid>
 </UserControl>

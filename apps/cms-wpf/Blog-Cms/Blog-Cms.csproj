@@ -19,6 +19,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\services\api\Blog-Api\Blog-Api.Contracts\Blog-Api.Contracts.csproj"/>
+        <ProjectReference Include="..\..\..\services\api\Blog-Api\Blog-Api.Extensions\Blog-Api.Extensions.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

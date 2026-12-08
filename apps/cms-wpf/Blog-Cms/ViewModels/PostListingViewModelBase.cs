@@ -5,7 +5,6 @@
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Microsoft.Extensions.Logging;
-	using Services.BlogApi;
 	using Services.Navigation;
 
 	public abstract partial class PostListingViewModelBase : ViewModelBase, INavigationAware
@@ -21,7 +20,7 @@
 
 		[ObservableProperty]
 		public partial PostsListState State { get; private set; }
-		
+
 		protected PostListingViewModelBase(INavigationService navigationService,
 			ILogger<PostListingViewModelBase> logger)
 		{
@@ -33,7 +32,7 @@
 		{
 			LoadPostsCommand.Execute(null);
 		}
-		
+
 		protected abstract Task<GetPostsResponse> FetchPostsAsync(CancellationToken ct);
 
 		[RelayCommand]

@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="../../services/api/Blog-Api/Blog-Api.Contracts/Blog-Api.Contracts.csproj"/>
+  <Project Path="../../services/api/Blog-Api/Blog-Api.Extensions/Blog-Api.Extensions.csproj"/>
   <Project Path="Blog-Cms/Blog-Cms.csproj" />
 </Solution>
