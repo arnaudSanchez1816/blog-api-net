@@ -41,7 +41,7 @@
 			{
 				GetTagsResponse tagsResponse = await _apiClient.GetTagsAsync();
 				Tags = new ObservableCollection<TagResponse>(tagsResponse.Tags);
-				State = tagsResponse.Tags.Count > 0 ? TagListingState.Loaded : TagListingState.Loading;
+				State = tagsResponse.Tags.Count > 0 ? TagListingState.Loaded : TagListingState.Empty;
 			}
 			catch (Exception e)
 			{
