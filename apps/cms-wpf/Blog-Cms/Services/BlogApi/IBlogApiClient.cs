@@ -17,6 +17,11 @@
 		public Task<TagResponse> CreateTagAsync(string accessToken, CreateTagRequest createTagRequest,
 			CancellationToken ct = default);
 
+		public Task<TagResponse> UpdateTagAsync(string accessToken, string tagSlug, UpdateTagRequest updateTagRequest,
+			CancellationToken ct = default);
+
+		public Task DeleteTagAsync(string accessToken, string tagSlug, CancellationToken ct = default);
+
 		public Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default);
 
 		public Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default);

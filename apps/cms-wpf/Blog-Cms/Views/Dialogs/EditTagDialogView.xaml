@@ -1,0 +1,29 @@
+﻿<UserControl x:Class="BlogCms.Views.Dialogs.EditTagDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vmd="clr-namespace:BlogCms.ViewModels.Dialogs"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300"
+             d:DataContext="{d:DesignInstance vmd:EditTagDialogViewModel}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Vertical">
+            <Label Content="_Name" Target="TextBoxTagName" />
+            <TextBox Name="TextBoxTagName" Text="{Binding TagName, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Vertical">
+            <Label Content="_Slug" Target="TextBoxTagSlug" />
+            <TextBox Name="TextBoxTagSlug" Text="{Binding TagSlug, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <TextBlock Grid.Row="2"
+                   Visibility="{Binding HasErrorMessage, Converter={StaticResource BoolToVisibility}}"
+                   Style="{StaticResource ErrorMessage}"
+                   Text="{Binding ErrorMessage}" />
+    </Grid>
+</UserControl>

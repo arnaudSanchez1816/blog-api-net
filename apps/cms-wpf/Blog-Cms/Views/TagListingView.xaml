@@ -19,6 +19,23 @@
         <ui:TextBlock Grid.Row="0" Style="{StaticResource Header}" Text="Tags" />
         <StackPanel Grid.Row="1" Orientation="Horizontal">
             <ui:Button Content="Add new tag" Appearance="Primary" Command="{Binding CreateTagCommand}" />
+            <ui:Button Content="Refresh" Command="{Binding RefreshTagsCommand}">
+                <ui:Button.Style>
+                    <Style TargetType="ui:Button">
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding State}"
+                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Empty}">
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}"
+                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Loaded}">
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:Button.Style>
+            </ui:Button>
         </StackPanel>
         <Grid Grid.Row="2" Margin="0 25 0 0">
             <StackPanel>
@@ -79,16 +96,35 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <ListView ItemsSource="{Binding Tags}">
-                    <ListView.View>
-                        <GridView d:DataContext="{d:DesignInstance responses:TagResponse}">
-                            <GridViewColumn Header="Id" DisplayMemberBinding="{Binding Id}" />
-                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" />
-                            <GridViewColumn Header="Slug" DisplayMemberBinding="{Binding Slug}" />
-                            <GridViewColumn Header="Times used" DisplayMemberBinding="{Binding Source='0'}" />
-                        </GridView>
-                    </ListView.View>
-                </ListView>
+                <ui:ListView ItemsSource="{Binding Tags}">
+                    <ui:ListView.Resources>
+                        <ContextMenu x:Key="TagContextMenu" x:Shared="False">
+                            <MenuItem Header="Edit"
+                                      Command="{Binding PlacementTarget.Tag.EditTagCommand, 
+                                      RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                      CommandParameter="{Binding}" />
+                            <MenuItem Header="Delete"
+                                      Command="{Binding PlacementTarget.Tag.DeleteTagCommand,
+                                      RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                      CommandParameter="{Binding}" />
+                        </ContextMenu>
+                    </ui:ListView.Resources>
+                    <ui:ListView.ItemContainerStyle>
+                        <Style TargetType="ui:ListViewItem" BasedOn="{StaticResource {x:Type ui:ListViewItem}}">
+                            <Setter Property="Tag"
+                                    Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ui:ListView}}" />
+                            <Setter Property="ContextMenu" Value="{StaticResource TagContextMenu}" />
+                        </Style>
+                    </ui:ListView.ItemContainerStyle>
+                    <ui:ListView.View>
+                        <ui:GridView d:DataContext="{d:DesignInstance responses:TagResponse}">
+                            <ui:GridViewColumn Header="Id" DisplayMemberBinding="{Binding Id}" />
+                            <ui:GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" />
+                            <ui:GridViewColumn Header="Slug" DisplayMemberBinding="{Binding Slug}" />
+                            <ui:GridViewColumn Header="Times used" DisplayMemberBinding="{Binding Source='0'}" />
+                        </ui:GridView>
+                    </ui:ListView.View>
+                </ui:ListView>
             </Grid>
         </Grid>
     </Grid>

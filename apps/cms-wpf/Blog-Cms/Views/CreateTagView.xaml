@@ -21,7 +21,7 @@
             <ui:TextBox Name="TextBoxTagName" Text="{Binding TagName}" MaxLength="30" />
         </StackPanel>
         <StackPanel Grid.Row="2" Orientation="Vertical">
-            <Label Content="_Name" Target="TextBoxTagSlug" />
+            <Label Content="_Slug" Target="TextBoxTagSlug" />
             <ui:TextBox Name="TextBoxTagSlug" Text="{Binding TagSlug}" MaxLength="30" />
         </StackPanel>
         <StackPanel Grid.Row="3" Orientation="Vertical">

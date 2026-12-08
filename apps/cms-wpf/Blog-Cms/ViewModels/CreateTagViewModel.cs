@@ -8,13 +8,13 @@
 	using Services.AuthService;
 	using Services.BlogApi;
 	using Services.Navigation;
+	using Stores;
 	using Utils;
 
 	public partial class CreateTagViewModel : ViewModelBase
 	{
 		private readonly INavigationService _navigationService;
-		private readonly IBlogApiClient _apiClient;
-		private readonly IAuthService _authService;
+		private readonly ITagStore _tagStore;
 		private readonly ILogger<CreateTagViewModel> _logger;
 
 		[ObservableProperty]
@@ -34,13 +34,12 @@
 			get => string.IsNullOrEmpty(ErrorMessage) == false;
 		}
 
-		public CreateTagViewModel(IBlogApiClient apiClient, IAuthService authService,
-			INavigationService navigationService, ILogger<CreateTagViewModel> logger)
+		public CreateTagViewModel(INavigationService navigationService, ILogger<CreateTagViewModel> logger,
+			ITagStore tagStore)
 		{
-			_apiClient = apiClient;
-			_authService = authService;
 			_navigationService = navigationService;
 			_logger = logger;
+			_tagStore = tagStore;
 		}
 
 		[RelayCommand(CanExecute = nameof(CanExecuteCreateNewTag))]
@@ -61,8 +60,7 @@
 					Name = TagName,
 					Slug = TagSlug
 				};
-				TagResponse tagResponse =
-					await _apiClient.CreateTagAsync(_authService.AccessToken!, createTagRequest, ct);
+				TagResponse tagResponse = await _tagStore.CreateAsync(createTagRequest, ct);
 				_navigationService.GoBack();
 			}
 			catch (Exception e)

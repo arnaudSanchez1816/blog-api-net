@@ -5,23 +5,35 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:vm="clr-namespace:BlogCms.ViewModels"
+        xmlns:vmd="clr-namespace:BlogCms.ViewModels.Dialogs"
         xmlns:views="clr-namespace:BlogCms.Views"
+        xmlns:dialogs="clr-namespace:BlogCms.Views.Dialogs"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainWindowViewModel}"
         Background="{DynamicResource ApplicationBackgroundBrush}"
         Title="Blog-CMS" Height="800" Width="1100"
+        UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="20 10">
-            <Grid.Resources>
-                <DataTemplate DataType="{x:Type vm:LoginViewModel}">
-                    <views:LoginView />
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="20 10">
+                <Grid.Resources>
+                    <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                        <views:LoginView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:LoggedInShellViewModel}">
+                        <views:LoggedInShellView />
+                    </DataTemplate>
+                </Grid.Resources>
+                <ContentControl Content="{Binding LoggedInStatusViewModel}" />
+            </Grid>
+        </ScrollViewer>
+        <ui:ContentDialogHost x:Name="RootDialogHost">
+            <ui:ContentDialogHost.Resources>
+                <DataTemplate DataType="{x:Type vmd:EditTagDialogViewModel}">
+                    <dialogs:EditTagDialogView />
                 </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:LoggedInShellViewModel}">
-                    <views:LoggedInShellView />
-                </DataTemplate>
-            </Grid.Resources>
-            <ContentControl Content="{Binding LoggedInStatusViewModel}" />
-        </Grid>
-    </ScrollViewer>
+            </ui:ContentDialogHost.Resources>
+        </ui:ContentDialogHost>
+    </Grid>
 </Window>

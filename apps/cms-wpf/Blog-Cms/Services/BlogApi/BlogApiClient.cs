@@ -2,11 +2,10 @@
 {
 	using System.Collections.Specialized;
 	using System.Net.Http;
-	using System.Net.Http.Headers;
 	using System.Net.Http.Json;
 	using System.Web;
-	using global::BlogApi.Contracts.V1.Requests.Queries;
 	using global::BlogApi.Contracts.V1.Requests;
+	using global::BlogApi.Contracts.V1.Requests.Queries;
 	using global::BlogApi.Contracts.V1.Responses;
 	using global::BlogApi.Extensions;
 	using Models;
@@ -40,7 +39,7 @@
 			NameValueCollection queryString = HttpUtility.ParseQueryString(string.Empty);
 			if (filterQuery != null)
 			{
-				if (string.IsNullOrEmpty(filterQuery.Q) == false)
+				if (!string.IsNullOrEmpty(filterQuery.Q))
 				{
 					queryString["q"] = filterQuery.Q;
 				}
@@ -74,13 +73,37 @@
 		{
 			HttpResponseMessage responseMessage =
 				await _httpClient.PostWithBearerAsJsonAsync("api/v1/tags", createTagRequest, accessToken, ct);
-			if (responseMessage.IsSuccessStatusCode == false)
+			if (!responseMessage.IsSuccessStatusCode)
 			{
 				throw new Exception($"Failed to create tag: {responseMessage}");
 			}
 
 			TagResponse? tagResponse = await responseMessage.Content.ReadFromJsonAsync<TagResponse>(ct);
 			return tagResponse ?? throw new InvalidOperationException("Empty response from the api");
+		}
+
+		public async Task<TagResponse> UpdateTagAsync(string accessToken, string tagSlug,
+			UpdateTagRequest updateTagRequest, CancellationToken ct = default)
+		{
+			HttpResponseMessage responseMessage =
+				await _httpClient.PutWithBearerAsJsonAsync($"api/v1/tags/{tagSlug}", updateTagRequest, accessToken, ct);
+			if (!responseMessage.IsSuccessStatusCode)
+			{
+				throw new Exception($"Failed to update tag: {responseMessage}");
+			}
+
+			TagResponse? tagResponse = await responseMessage.Content.ReadFromJsonAsync<TagResponse>(ct);
+			return tagResponse ?? throw new InvalidOperationException("Empty response from the api.");
+		}
+
+		public async Task DeleteTagAsync(string accessToken, string tagSlug, CancellationToken ct = default)
+		{
+			HttpResponseMessage responseMessage =
+				await _httpClient.DeleteWithBearerAsync($"api/v1/tags/{tagSlug}", accessToken, ct);
+			if (!responseMessage.IsSuccessStatusCode)
+			{
+				throw new Exception($"Failed to delete tag: {responseMessage}");
+			}
 		}
 
 		public async Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default)
@@ -92,7 +115,7 @@
 		public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
 		{
 			HttpResponseMessage responseMessage = await _httpClient.PostAsJsonAsync("api/v1/auth/login", request, ct);
-			if (responseMessage.IsSuccessStatusCode == false)
+			if (!responseMessage.IsSuccessStatusCode)
 			{
 				throw new Exception("Failed to login");
 			}
