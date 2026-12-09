@@ -4,10 +4,51 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
+             xmlns:responses="clr-namespace:BlogApi.Contracts.V1.Responses;assembly=Blog-Api.Contracts"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:HomepageViewModel}">
     <Grid>
-        <TextBlock Text="Homepage view" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
+            <TextBlock Text="Hello " />
+            <TextBlock Text="{Binding Username}" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Vertical">
+            <TextBlock Text="Most recent posts" />
+            <ListView ItemsSource="{Binding RecentPosts}">
+                <ListView.ItemTemplate>
+                    <DataTemplate DataType="{x:Type responses:PostSummaryResponse}">
+                        <Button
+                            HorizontalContentAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Description}"
+                                           TextWrapping="Wrap" Margin="0 4 0 0" />
+                                <Separator Margin="0 8 0 0" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Vertical">
+            <StackPanel Orientation="Vertical">
+                <Label Content="_Search post" Target="TextBoxSearchPost" />
+                <TextBox Name="TextBoxSearchPost" />
+            </StackPanel>
+            <Button Content="Create new post" Command="{Binding CreatePostCommand}" />
+            <Button Content="Create new tag" Command="{Binding CreateTagCommand}" />
+        </StackPanel>
     </Grid>
 </UserControl>
