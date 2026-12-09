@@ -9,7 +9,11 @@
 	{
 		public Task<PostResponse> GetPostAsync(string slug, CancellationToken ct = default);
 
-		public Task<GetPostsResponse> GetPostsAsync(CancellationToken ct = default);
+		public Task<GetPostsResponse> GetPostsAsync(GetPostsFilterQuery? filterQuery = null,
+			PaginationQuery? paginationQuery = null, CancellationToken ct = default);
+
+		public Task<GetPostsResponse> GetPostsAsync(string accessToken, GetPostsFilterQuery? filterQuery = null,
+			PaginationQuery? paginationQuery = null, CancellationToken ct = default);
 
 		public Task<GetPostsResponse> GetOwnedPostsAsync(string accessToken, GetPostsFilterQuery? filterQuery = null,
 			PaginationQuery? paginationQuery = null, CancellationToken ct = default);

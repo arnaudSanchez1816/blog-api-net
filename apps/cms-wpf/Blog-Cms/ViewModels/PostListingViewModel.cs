@@ -8,7 +8,7 @@
 	public class PostListingViewModel : PostListingViewModelBase
 	{
 		private readonly IBlogApiClient _apiClient;
-		
+
 		public PostListingViewModel(INavigationService navigationService, ILogger<PostListingViewModel> logger,
 			IBlogApiClient apiClient) : base(navigationService, logger)
 		{
@@ -17,7 +17,7 @@
 
 		protected override async Task<GetPostsResponse> FetchPostsAsync(CancellationToken ct)
 		{
-			return await _apiClient.GetPostsAsync(ct);
+			return await _apiClient.GetPostsAsync(ct: ct);
 		}
 	}
 }
