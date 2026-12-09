@@ -4,6 +4,7 @@
 	using CommunityToolkit.Mvvm.Input;
 	using Microsoft.Extensions.Logging;
 	using Services.AuthService;
+	using Services.BlogApi;
 	using Wpf.Ui.Controls;
 
 	public partial class LoginViewModel : ViewModelBase
@@ -31,7 +32,7 @@
 
 		// PasswordBox is passed as a parameter as reference as one way to get the password value if using built int PasswordBox control in other projects.
 		[RelayCommand]
-		private async Task Login(PasswordBox passwordBox)
+		private async Task Login(PasswordBox passwordBox, CancellationToken ct)
 		{
 			ErrorMessage = null;
 			try
@@ -42,12 +43,28 @@
 					return;
 				}
 
-				await _authService.Login(Email, passwordBox.Password);
+				ApiResult result = await _authService.Login(Email, passwordBox.Password, ct);
+				if (result.IsSuccess == false)
+				{
+					ApiError error = result.Error;
+					ErrorMessage = error.Kind switch
+					{
+						ApiErrorKind.BadRequest when error.ValidationErrors is { Count: > 0 } validationErrors
+							=> string.Join("\n", validationErrors.Values.SelectMany(m => m)),
+						ApiErrorKind.BadRequest => error.Message ?? "Invalid email or password.",
+						ApiErrorKind.TooManyRequests => error.RetryAfter is { } wait
+							? $"Too manu attempts. Try again in {wait.TotalSeconds:0} seconds."
+							: "Too many attempts. Please try again later.",
+						ApiErrorKind.Network => "Can't reach the server. Check you connection.",
+						ApiErrorKind.Timeout => "Server took too long to respond.",
+						ApiErrorKind.ServerError => "Server error.",
+						_ => "Login failed for unexpected reason."
+					};
+				}
 			}
-			catch (Exception e)
+			catch (OperationCanceledException)
 			{
-				ErrorMessage = $"Failed to login: {e.Message}";
-				_logger.LogError(e, "Failed to login.");
+				// Operation canceled
 			}
 		}
 	}

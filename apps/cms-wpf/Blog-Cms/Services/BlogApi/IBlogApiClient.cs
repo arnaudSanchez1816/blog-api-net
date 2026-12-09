@@ -28,6 +28,6 @@
 
 		public Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default);
 
-		public Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default);
+		public Task<ApiResult<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default);
 	}
 }

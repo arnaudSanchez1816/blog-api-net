@@ -24,20 +24,27 @@
 		public UserSession? CurrentSession { get; private set; }
 		public event Action<bool>? LoggedInStatusChanged;
 
-		public async Task Login(string email, string password, CancellationToken ct = default)
+		public async Task<ApiResult> Login(string email, string password, CancellationToken ct = default)
 		{
 			LoginRequest loginRequest = new LoginRequest
 			{
 				Email = email,
 				Password = password
 			};
-			LoginResponse loginResponse = await _apiClient.LoginAsync(loginRequest, ct);
+			ApiResult<LoginResponse> loginResult = await _apiClient.LoginAsync(loginRequest, ct);
+			if (loginResult.IsSuccess == false)
+			{
+				return loginResult.Error;
+			}
+
+			LoginResponse loginResponse = loginResult.Value;
 			CurrentSession = new UserSession
 			{
 				User = loginResponse.User,
 				AccessToken = loginResponse.AccessToken
 			};
 			LoggedInStatusChanged?.Invoke(IsLoggedIn);
+			return ApiResult.Success();
 		}
 
 		public Task Logout(CancellationToken ct = default)

@@ -1,6 +1,7 @@
 ﻿namespace BlogCms.Services.AuthService
 {
 	using System.Diagnostics.CodeAnalysis;
+	using BlogApi;
 
 	public interface IAuthService
 	{
@@ -11,7 +12,7 @@
 
 		event Action<bool>? LoggedInStatusChanged;
 
-		public Task Login(string email, string password, CancellationToken ct = default);
+		public Task<ApiResult> Login(string email, string password, CancellationToken ct = default);
 		public Task Logout(CancellationToken ct = default);
 	}
 }

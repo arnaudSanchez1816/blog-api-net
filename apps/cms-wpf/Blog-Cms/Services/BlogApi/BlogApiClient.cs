@@ -3,6 +3,7 @@
 	using System.Collections.Specialized;
 	using System.Net.Http;
 	using System.Net.Http.Json;
+	using System.Text.Json;
 	using System.Web;
 	using global::BlogApi.Contracts.V1.Requests;
 	using global::BlogApi.Contracts.V1.Requests.Queries;
@@ -105,16 +106,11 @@
 			return getTagsResponse ?? throw new InvalidOperationException("Empty response from the API.");
 		}
 
-		public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
+		public Task<ApiResult<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default)
 		{
-			HttpResponseMessage responseMessage = await _httpClient.PostAsJsonAsync("api/v1/auth/login", request, ct);
-			if (!responseMessage.IsSuccessStatusCode)
-			{
-				throw new Exception("Failed to login");
-			}
-
-			LoginResponse? loginResponse = await responseMessage.Content.ReadFromJsonAsync<LoginResponse>(ct);
-			return loginResponse ?? throw new InvalidOperationException("Empty response from the API.");
+			HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Post, "api/v1/auth/login");
+			requestMessage.Content = JsonContent.Create(request);
+			return SendAsync<LoginResponse>(requestMessage, ct);
 		}
 
 		private static string PreparePostsFetchingUrl(string baseUrl, GetPostsFilterQuery? filterQuery,
@@ -148,6 +144,82 @@
 			}
 
 			return url;
+		}
+
+		private async Task<ApiResult<T>> SendAsync<T>(HttpRequestMessage request, CancellationToken ct)
+		{
+			HttpResponseMessage response;
+			try
+			{
+				response = await _httpClient.SendAsync(request, ct);
+			}
+			catch (HttpRequestException e)
+			{
+				return new ApiError
+				{
+					Kind = ApiErrorKind.Network,
+					Message = e.Message
+				};
+			}
+			catch (TaskCanceledException) when (ct.IsCancellationRequested == false)
+			{
+				// Timeout
+				return new ApiError
+				{
+					Kind = ApiErrorKind.Timeout
+				};
+			}
+
+			using (response)
+			{
+				if (response.IsSuccessStatusCode)
+				{
+					T? content = await response.Content.ReadFromJsonAsync<T>(ct);
+					return content ??
+							throw new InvalidOperationException(
+								$"API returned an empty body for {request.RequestUri}.");
+				}
+
+				return await ReadErrorAsync(response, ct);
+			}
+		}
+
+		private static async Task<ApiError> ReadErrorAsync(HttpResponseMessage response, CancellationToken ct)
+		{
+			ProblemDetailsDto? problem = null;
+			if (response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json")
+			{
+				try
+				{
+					problem = await response.Content.ReadFromJsonAsync<ProblemDetailsDto>(ct);
+				}
+				catch (JsonException e)
+				{
+					// Can't parse the error body
+				}
+			}
+
+			int status = (int)response.StatusCode;
+			ApiErrorKind kind = status switch
+			{
+				400 or 422 => ApiErrorKind.BadRequest,
+				401 => ApiErrorKind.Unauthorized,
+				403 => ApiErrorKind.Forbidden,
+				404 => ApiErrorKind.NotFound,
+				409 => ApiErrorKind.Conflict,
+				429 => ApiErrorKind.TooManyRequests,
+				>= 500 => ApiErrorKind.ServerError,
+				_ => ApiErrorKind.Unexpected
+			};
+
+			return new ApiError
+			{
+				Kind = kind,
+				Message = problem?.Detail ?? problem?.Title,
+				StatusCode = status,
+				ValidationErrors = problem?.Errors,
+				RetryAfter = response.Headers.RetryAfter?.Delta
+			};
 		}
 	}
 }

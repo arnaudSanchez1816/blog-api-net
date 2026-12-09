@@ -1,10 +1,12 @@
 namespace BlogCms
 {
 	using System.Windows;
+	using System.Windows.Threading;
 	using CommunityToolkit.Mvvm.Messaging;
 	using Installers;
 	using Microsoft.Extensions.DependencyInjection;
 	using Microsoft.Extensions.Hosting;
+	using Microsoft.Extensions.Logging;
 	using Stores;
 	using ViewModels;
 	using Views;
@@ -12,6 +14,7 @@ namespace BlogCms
 	public partial class App : Application
 	{
 		private readonly IHost _host;
+		private readonly ILogger<App> _logger;
 
 		public App()
 		{
@@ -31,8 +34,24 @@ namespace BlogCms
 			builder.Services.AddScoped<ITagStore, TagStore>();
 			// To send message between stores/view models without references/events.
 			builder.Services.AddScoped<IMessenger, WeakReferenceMessenger>();
+			DispatcherUnhandledException += OnDispatcherUnhandledException;
+			TaskScheduler.UnobservedTaskException += TaskSchedulerOnUnobservedTaskException;
 
 			_host = builder.Build();
+			_logger = _host.Services.GetRequiredService<ILogger<App>>();
+		}
+
+		private void TaskSchedulerOnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+		{
+			_logger.LogError(e.Exception, "Unobserved task exception");
+			e.SetObserved();
+		}
+
+		private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+		{
+			_logger.LogCritical(e.Exception, "Unhandled UI exception.");
+			MessageBox.Show("An unexpected error occured.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+			e.Handled = true;
 		}
 
 		protected override async void OnStartup(StartupEventArgs e)
