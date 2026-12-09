@@ -23,24 +23,7 @@
         </StackPanel>
         <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Vertical">
             <TextBlock Text="Most recent posts" />
-            <ListView ItemsSource="{Binding RecentPosts}">
-                <ListView.ItemTemplate>
-                    <DataTemplate DataType="{x:Type responses:PostSummaryResponse}">
-                        <Button
-                            HorizontalContentAlignment="Stretch"
-                            Background="Transparent"
-                            BorderThickness="0">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Title}"
-                                           FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Description}"
-                                           TextWrapping="Wrap" Margin="0 4 0 0" />
-                                <Separator Margin="0 8 0 0" />
-                            </StackPanel>
-                        </Button>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+            <ContentControl Content="{Binding RecentPosts}" />
         </StackPanel>
         <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Vertical">
             <StackPanel Orientation="Vertical">

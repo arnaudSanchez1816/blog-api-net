@@ -1,0 +1,96 @@
+﻿<UserControl x:Class="BlogCms.Views.Components.PostListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:BlogCms.ViewModels.PostList"
+             xmlns:responses="clr-namespace:BlogApi.Contracts.V1.Responses;assembly=Blog-Api.Contracts"
+             xmlns:loadingSpinner="clr-namespace:BlogCms.Controls.LoadingSpinner"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300"
+             d:DataContext="{d:DesignInstance vm:PostListViewModel}">
+    <Grid>
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Hidden" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding State}"
+                                     Value="{x:Static vm:PostListViewModel+PostListState.Loading}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <loadingSpinner:LoadingSpinner IsLoading="True" />
+        </StackPanel>
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Hidden" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding State}"
+                                     Value="{x:Static vm:PostListViewModel+PostListState.Error}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Style="{StaticResource ErrorMessage}" />
+            <ui:Button
+                Content="Retry"
+                Command="{Binding LoadPostsCommand}"
+                Margin="0 6 0 0" />
+        </StackPanel>
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Hidden" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding State}"
+                                     Value="{x:Static vm:PostListViewModel+PostListState.Empty}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="No posts found." />
+        </StackPanel>
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Hidden" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding State}"
+                                     Value="{x:Static vm:PostListViewModel+PostListState.Loaded}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <ListView ItemsSource="{Binding Posts}"
+                      HorizontalContentAlignment="Stretch"
+                      BorderThickness="0">
+                <ListView.ItemTemplate>
+                    <DataTemplate DataType="{x:Type responses:PostSummaryResponse}">
+                        <Button
+                            Command="{Binding DataContext.OpenPostCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                            CommandParameter="{Binding}"
+                            HorizontalContentAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title, Mode=OneTime}"
+                                           FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Description, Mode=OneTime}"
+                                           TextWrapping="Wrap" Margin="0 4 0 0" />
+                                <Separator Margin="0 8 0 0" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+    </Grid>
+</UserControl>

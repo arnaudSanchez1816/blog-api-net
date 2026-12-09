@@ -3,12 +3,14 @@ namespace BlogCms
 	using System.Windows;
 	using System.Windows.Threading;
 	using CommunityToolkit.Mvvm.Messaging;
+	using Factories;
 	using Installers;
 	using Microsoft.Extensions.DependencyInjection;
 	using Microsoft.Extensions.Hosting;
 	using Microsoft.Extensions.Logging;
 	using Stores;
 	using ViewModels;
+	using ViewModels.PostList;
 	using Views;
 
 	public partial class App : Application
@@ -34,6 +36,9 @@ namespace BlogCms
 			builder.Services.AddScoped<ITagStore, TagStore>();
 			// To send message between stores/view models without references/events.
 			builder.Services.AddScoped<IMessenger, WeakReferenceMessenger>();
+			// Scoped since PostListViewModelFactory has scoped dependency
+			builder.Services.AddScoped<IPostListViewModelFactory, PostListViewModelFactory>();
+			
 			DispatcherUnhandledException += OnDispatcherUnhandledException;
 			TaskScheduler.UnobservedTaskException += TaskSchedulerOnUnobservedTaskException;
 

@@ -45,7 +45,7 @@
                         <views:PostListingView />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:MyPostsListingViewModel}">
-                        <views:PostListingView />
+                        <views:MyPostsListingView />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
                         <views:PostContentView />

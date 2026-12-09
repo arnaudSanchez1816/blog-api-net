@@ -1,23 +1,23 @@
 ﻿namespace BlogCms.ViewModels
 {
-	using BlogApi.Contracts.V1.Responses;
-	using Microsoft.Extensions.Logging;
+	using Factories;
+	using PostList;
 	using Services.BlogApi;
 	using Services.Navigation;
 
-	public class PostListingViewModel : PostListingViewModelBase
+	public class PostListingViewModel : ViewModelBase, INavigationAware
 	{
-		private readonly IBlogApiClient _apiClient;
+		public PostListViewModel Posts { get; }
 
-		public PostListingViewModel(INavigationService navigationService, ILogger<PostListingViewModel> logger,
-			IBlogApiClient apiClient) : base(navigationService, logger)
+		public PostListingViewModel(IPostListViewModelFactory postListFactory,
+			IBlogApiClient apiClient)
 		{
-			_apiClient = apiClient;
+			Posts = postListFactory.Create(apiClient.GetPostsAsync);
 		}
 
-		protected override async Task<GetPostsResponse> FetchPostsAsync(CancellationToken ct)
+		public void OnNavigatedTo()
 		{
-			return await _apiClient.GetPostsAsync(ct: ct);
+			Posts.LoadPostsCommand.Execute(null);
 		}
 	}
 }
