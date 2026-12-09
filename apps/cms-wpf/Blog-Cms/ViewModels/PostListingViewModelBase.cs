@@ -36,14 +36,13 @@
 		protected abstract Task<GetPostsResponse> FetchPostsAsync(CancellationToken ct);
 
 		[RelayCommand]
-		private async Task LoadPosts()
+		private async Task LoadPosts(CancellationToken ct)
 		{
 			ErrorMessage = null;
 			State = PostsListState.Loading;
 			try
 			{
-				// Todo : handle cancel token
-				GetPostsResponse getPostsResponse = await FetchPostsAsync(CancellationToken.None);
+				GetPostsResponse getPostsResponse = await FetchPostsAsync(ct);
 				Posts = new ObservableCollection<PostSummaryResponse>(getPostsResponse.Posts);
 				State = Posts.Count > 0 ? PostsListState.Loaded : PostsListState.Empty;
 			}
