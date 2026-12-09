@@ -9,8 +9,6 @@
 	{
 		private readonly IBlogApiClient _apiClient;
 		private readonly ILogger<AuthService> _logger;
-		private UserResponse? _loggedInUser;
-		private string? _currentAccessToken;
 
 		public AuthService(IBlogApiClient apiClient, ILogger<AuthService> logger)
 		{
@@ -20,34 +18,26 @@
 
 		public bool IsLoggedIn
 		{
-			get => _loggedInUser != null;
+			get => CurrentSession != null;
 		}
 
-		public string? AccessToken
-		{
-			get => _currentAccessToken;
-		}
-
+		public UserSession? CurrentSession { get; private set; }
 		public event Action<bool>? LoggedInStatusChanged;
 
 		public async Task Login(string email, string password, CancellationToken ct = default)
 		{
-			try
+			LoginRequest loginRequest = new LoginRequest
 			{
-				LoginRequest loginRequest = new LoginRequest
-				{
-					Email = email,
-					Password = password
-				};
-				LoginResponse loginResponse = await _apiClient.LoginAsync(loginRequest, ct);
-				_loggedInUser = loginResponse.User;
-				_currentAccessToken = loginResponse.AccessToken;
-				LoggedInStatusChanged?.Invoke(IsLoggedIn);
-			}
-			catch (Exception e)
+				Email = email,
+				Password = password
+			};
+			LoginResponse loginResponse = await _apiClient.LoginAsync(loginRequest, ct);
+			CurrentSession = new UserSession
 			{
-				_logger.LogError(e, "Failed to login: {EMessage}", e.Message);
-			}
+				User = loginResponse.User,
+				AccessToken = loginResponse.AccessToken
+			};
+			LoggedInStatusChanged?.Invoke(IsLoggedIn);
 		}
 
 		public Task Logout(CancellationToken ct = default)

@@ -1,9 +1,13 @@
 ﻿namespace BlogCms.Services.AuthService
 {
+	using System.Diagnostics.CodeAnalysis;
+
 	public interface IAuthService
 	{
+		[MemberNotNullWhen(true, nameof(CurrentSession))]
 		public bool IsLoggedIn { get; }
-		public string? AccessToken { get; }
+
+		UserSession? CurrentSession { get; }
 
 		event Action<bool>? LoggedInStatusChanged;
 

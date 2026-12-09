@@ -9,23 +9,18 @@
 	public class MyPostsListingViewModel : PostListingViewModelBase
 	{
 		private readonly IBlogApiClient _apiClient;
-		private readonly IAuthService _authService;
+		private readonly UserSession _userSession;
 
 		public MyPostsListingViewModel(INavigationService navigationService, ILogger<MyPostsListingViewModel> logger,
-			IBlogApiClient apiClient, IAuthService authService) : base(navigationService, logger)
+			IBlogApiClient apiClient, UserSession userSession) : base(navigationService, logger)
 		{
 			_apiClient = apiClient;
-			_authService = authService;
+			_userSession = userSession;
 		}
 
 		protected override async Task<GetPostsResponse> FetchPostsAsync(CancellationToken ct)
 		{
-			if (string.IsNullOrEmpty(_authService.AccessToken))
-			{
-				throw new InvalidOperationException("Access token is null.");
-			}
-
-			return await _apiClient.GetOwnedPostsAsync(_authService.AccessToken, ct: ct);
+			return await _apiClient.GetOwnedPostsAsync(_userSession.AccessToken, ct: ct);
 		}
 	}
 }
