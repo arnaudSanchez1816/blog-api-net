@@ -71,7 +71,7 @@ public class PostsController : ControllerBase
         // Only allows viewing unpublished posts if authenticated and can read unpublished posts
         filterQuery = filterQuery with
         {
-            IncludeUnpublished = canReadDraftPosts && includeUnpublished
+            IncludeUnpublished = canReadDraftPosts && (includeUnpublished || filterQuery.IncludeUnpublished)
         };
 
         PagedPostSummariesResult result = await _postsService.GetPosts(filterQuery, paginationQuery, ct);

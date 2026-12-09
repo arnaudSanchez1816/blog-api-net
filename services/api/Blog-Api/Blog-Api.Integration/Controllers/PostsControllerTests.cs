@@ -2100,6 +2100,31 @@ public class PostsControllerTests : IntegrationTestBase
         body.Posts.Should().HaveCount(1);
         body.Posts.Should().Contain(p => p.Slug == "draft-post");
     }
+    [Fact]
+    public async Task GetPosts_IncludesUnpublishedPosts_WhenIncludeUnpublishedParamIsTrue()
+    {
+        (BlogUser user, string bearerToken) =
+            await RegisterAuthenticatedUserWithPermissions([Permissions.Posts.Read, Permissions.Posts.ReadUnpublished]);
+        await _postsRepository.AddPost(new Post
+            {
+                Title = "Draft post",
+                Slug = "draft-post",
+                AuthorId = user.Id
+            },
+            TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetWithBearerAsync("api/v1.0/posts?includeUnpublished=true",
+                bearerToken,
+                TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        GetPostsResponse? body =
+            await response.Content.ReadFromJsonAsync<GetPostsResponse>(TestContext.Current.CancellationToken);
+        body.Should().NotBeNull();
+        body.Posts.Should().HaveCount(1);
+        body.Posts.Should().Contain(p => p.Slug == "draft-post");
+    }
 
     [Fact]
     public async Task GetPosts_ExcludesUnpublishedPosts_WhenUserHasNoReadUnpublishedPermission()
