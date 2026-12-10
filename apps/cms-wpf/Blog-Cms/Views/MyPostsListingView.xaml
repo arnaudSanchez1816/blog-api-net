@@ -9,6 +9,6 @@
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:MyPostsListingViewModel}">
     <Grid>
-        <ContentControl Content="{Binding Posts}" />
+        <ContentPresenter Content="{Binding Posts}" />
     </Grid>
 </UserControl>

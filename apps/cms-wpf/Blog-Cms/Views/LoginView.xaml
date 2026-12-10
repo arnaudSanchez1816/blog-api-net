@@ -8,7 +8,13 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:LoginViewModel}">
-    <Grid>
+    <Grid Focusable="False">
+        <Grid.InputBindings>
+            <!-- Could also set IsDefault=true on the login button -->
+            <KeyBinding Key="Enter"
+                        Command="{Binding LoginCommand}"
+                        CommandParameter="{Binding ElementName=PasswordBoxPassword}" />
+        </Grid.InputBindings>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -17,28 +23,17 @@
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
             <Label Content="_Email" Target="TextBoxEmail" />
-            <TextBox Name="TextBoxEmail" Text="{Binding Email}" />
+            <TextBox Name="TextBoxEmail" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
         </StackPanel>
         <StackPanel Grid.Row="1">
             <Label Content="_Password" Target="PasswordBoxPassword" />
             <ui:PasswordBox Name="PasswordBoxPassword" />
         </StackPanel>
         <ui:Button Grid.Row="2"
-                   Content="Login"
+                   Content="_Login"
                    Appearance="Primary"
                    Command="{Binding LoginCommand}"
-                   CommandParameter="{Binding ElementName=PasswordBoxPassword}">
-            <ui:Button.Style>
-                <Style TargetType="ui:Button">
-                    <Setter Property="IsEnabled" Value="True" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding LoginCommand.IsRunning}" Value="True">
-                            <Setter Property="IsEnabled" Value="False" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </ui:Button.Style>
-        </ui:Button>
+                   CommandParameter="{Binding ElementName=PasswordBoxPassword}" />
         <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}">
             <TextBlock.Style>
                 <Style TargetType="TextBlock">

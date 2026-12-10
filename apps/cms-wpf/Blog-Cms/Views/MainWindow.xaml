@@ -24,9 +24,9 @@
                     <views:LoggedInShellView />
                 </DataTemplate>
             </Grid.Resources>
-            <ContentControl Content="{Binding LoggedInStatusViewModel}" />
+            <ContentPresenter Content="{Binding LoggedInStatusViewModel}" />
         </Grid>
-        <ui:ContentDialogHost x:Name="RootDialogHost">
+        <ui:ContentDialogHost x:Name="RootDialogHost" IsTabStop="False">
             <ui:ContentDialogHost.Resources>
                 <DataTemplate DataType="{x:Type vmd:EditTagDialogViewModel}">
                     <dialogs:EditTagDialogView />
