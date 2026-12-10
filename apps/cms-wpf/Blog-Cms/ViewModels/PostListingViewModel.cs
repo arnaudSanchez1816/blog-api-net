@@ -5,9 +5,14 @@
 	using Services.BlogApi;
 	using Services.Navigation;
 
-	public class PostListingViewModel : ViewModelBase, INavigationAware
+	public class PostListingViewModel : NavigationPageViewModel
 	{
 		public PostListViewModel Posts { get; }
+
+		public override string Title
+		{
+			get => "All Posts";
+		}
 
 		public PostListingViewModel(IPostListViewModelFactory postListFactory,
 			IBlogApiClient apiClient)
@@ -15,7 +20,7 @@
 			Posts = postListFactory.Create(apiClient.GetPostsAsync);
 		}
 
-		public void OnNavigatedTo()
+		public override void OnNavigatedTo()
 		{
 			Posts.LoadPostsCommand.Execute(null);
 		}

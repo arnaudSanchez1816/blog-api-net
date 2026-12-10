@@ -6,6 +6,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:BlogCms.ViewModels"
              xmlns:views="clr-namespace:BlogCms.Views"
+             xmlns:componentViews="clr-namespace:BlogCms.Views.Components"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:LoggedInShellViewModel}">
@@ -35,30 +36,44 @@
                 </ListBox>
             </ScrollViewer>
         </DockPanel>
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <Grid>
-                <Grid.Resources>
-                    <DataTemplate DataType="{x:Type vm:HomepageViewModel}">
-                        <views:HomepageView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
-                        <views:PostListingView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:MyPostsListingViewModel}">
-                        <views:MyPostsListingView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
-                        <views:PostContentView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:TagListingViewModel}">
-                        <views:TagListingView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:CreateTagViewModel}">
-                        <views:CreateTagView />
-                    </DataTemplate>
-                </Grid.Resources>
+        <Grid Grid.Column="1">
+            <Grid.Resources>
+                <DataTemplate DataType="{x:Type vm:HomepageViewModel}">
+                    <views:HomepageView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
+                    <views:PostListingView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:MyPostsListingViewModel}">
+                    <views:MyPostsListingView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
+                    <views:PostContentView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:TagListingViewModel}">
+                    <views:TagListingView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:CreateTagViewModel}">
+                    <views:CreateTagView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:BreadcrumbViewModel}">
+                    <componentViews:BreadcrumbView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:LoggedInUserDetailsViewModel}">
+                    <componentViews:LoggedInUserDetailsView />
+                </DataTemplate>
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" LastChildFill="False">
+                <ContentControl DockPanel.Dock="Left" Content="{Binding Breadcrumb}" />
+                <ContentControl DockPanel.Dock="Right" Content="{Binding CurrentUser}" />
+            </DockPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <ContentControl Content="{Binding CurrentViewModel}" />
-            </Grid>
-        </ScrollViewer>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

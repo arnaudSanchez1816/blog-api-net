@@ -1,16 +1,19 @@
 ﻿namespace BlogCms.Services.Navigation
 {
+	using System.Collections.ObjectModel;
 	using ViewModels;
 
 	public interface INavigationService
 	{
-		ViewModelBase? CurrentViewModel { get; }
+		NavigationPageViewModel? CurrentViewModel { get; }
+		public ReadOnlyObservableCollection<NavigationPageViewModel> History { get; }
 		bool CanGoBack { get; }
-		event Action<ViewModelBase>? CurrentViewModelChanged;
+		event Action<NavigationPageViewModel>? CurrentViewModelChanged;
 
-		void SetNavigationRoot<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase;
-		void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase;
+		void SetNavigationRoot<TViewModel>(params object[] parameters) where TViewModel : NavigationPageViewModel;
+		void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : NavigationPageViewModel;
 		void GoBack();
+		void GoBackTo(NavigationPageViewModel target);
 		void Clear();
 	}
 }

@@ -47,9 +47,12 @@
 			return ApiResult.Success();
 		}
 
-		public Task Logout(CancellationToken ct = default)
+		public async Task<ApiResult> Logout(CancellationToken ct = default)
 		{
-			throw new NotImplementedException();
+			ApiResult result = await _apiClient.LogoutAsync(ct);
+			CurrentSession = null;
+			LoggedInStatusChanged?.Invoke(IsLoggedIn);
+			return result;
 		}
 	}
 }

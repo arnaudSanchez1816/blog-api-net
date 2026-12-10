@@ -5,9 +5,10 @@
 	using Microsoft.Extensions.Logging;
 	using Services.AuthService;
 	using Services.BlogApi;
+	using Services.Navigation;
 	using Wpf.Ui.Controls;
 
-	public partial class LoginViewModel : ViewModelBase
+	public partial class LoginViewModel : ViewModelBase, IPageViewModel
 	{
 		private readonly IAuthService _authService;
 		private readonly ILogger<LoginViewModel> _logger;
@@ -22,6 +23,11 @@
 		public bool HasErrorMessage
 		{
 			get => string.IsNullOrEmpty(ErrorMessage) == false;
+		}
+
+		public string Title
+		{
+			get => "Login";
 		}
 
 		public LoginViewModel(ILogger<LoginViewModel> logger, IAuthService authService)

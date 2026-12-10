@@ -2,6 +2,7 @@
 {
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Factory;
 	using Services.Navigation;
 	using Wpf.Ui.Controls;
 
@@ -19,12 +20,15 @@
 			get => _navigationService.CurrentViewModel;
 		}
 
+		public BreadcrumbViewModel Breadcrumb { get; private set; }
+		public LoggedInUserDetailsViewModel CurrentUser { get; private set; }
+
 		private bool CanGoBack
 		{
 			get => _navigationService.CanGoBack;
 		}
 
-		public LoggedInShellViewModel(INavigationService navigationService)
+		public LoggedInShellViewModel(INavigationService navigationService, IViewModelFactory viewModelFactory)
 		{
 			_navigationService = navigationService;
 			_navigationService.CurrentViewModelChanged += OnCurrentViewModelChanged;
@@ -56,6 +60,8 @@
 				}
 			];
 			SelectedNavigationItem = NavigationItems[0];
+			Breadcrumb = viewModelFactory.Create<BreadcrumbViewModel>();
+			CurrentUser = viewModelFactory.Create<LoggedInUserDetailsViewModel>();
 		}
 
 		private void OnCurrentViewModelChanged(ViewModelBase obj)

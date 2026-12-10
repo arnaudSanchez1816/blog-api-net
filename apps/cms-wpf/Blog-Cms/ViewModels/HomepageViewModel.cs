@@ -1,10 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
-	using System.Collections.ObjectModel;
 	using BlogApi.Contracts.V1.Requests;
-	using BlogApi.Contracts.V1.Requests.Queries;
-	using BlogApi.Contracts.V1.Responses;
-	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Factories;
 	using Microsoft.Extensions.Logging;
@@ -13,7 +9,7 @@
 	using Services.BlogApi;
 	using Services.Navigation;
 
-	public partial class HomepageViewModel : ViewModelBase, INavigationAware
+	public partial class HomepageViewModel : NavigationPageViewModel
 	{
 		private readonly UserSession _userSession;
 		private readonly INavigationService _navigationService;
@@ -24,6 +20,11 @@
 		public string Username
 		{
 			get => _userSession.Username;
+		}
+
+		public override string Title
+		{
+			get => "Home";
 		}
 
 		public HomepageViewModel(INavigationService navigationService, IBlogApiClient apiClient,
@@ -40,7 +41,7 @@
 				});
 		}
 
-		public void OnNavigatedTo()
+		public override void OnNavigatedTo()
 		{
 			RecentPosts.LoadPostsCommand.Execute(null);
 		}
@@ -61,13 +62,6 @@
 		{
 			RecentPosts.Dispose();
 			base.Dispose();
-		}
-
-		public enum HomePageState
-		{
-			Loading,
-			Error,
-			Loaded
 		}
 	}
 }

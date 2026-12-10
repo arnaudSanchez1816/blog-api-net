@@ -113,6 +113,12 @@
 			return SendAsync<LoginResponse>(requestMessage, ct);
 		}
 
+		public Task<ApiResult> LogoutAsync(CancellationToken ct = default)
+		{
+			HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Get, "api/v1/auth/logout");
+			return SendAsync(requestMessage, ct);
+		}
+
 		private static string PreparePostsFetchingUrl(string baseUrl, GetPostsFilterQuery? filterQuery,
 			PaginationQuery? paginationQuery)
 		{
@@ -144,6 +150,41 @@
 			}
 
 			return url;
+		}
+
+		private async Task<ApiResult> SendAsync(HttpRequestMessage request, CancellationToken ct)
+		{
+			HttpResponseMessage responseMessage;
+			try
+			{
+				responseMessage = await _httpClient.SendAsync(request, ct);
+			}
+			catch (HttpRequestException e)
+			{
+				return new ApiError
+				{
+					Kind = ApiErrorKind.Network,
+					Message = e.Message
+				};
+			}
+			catch (TaskCanceledException) when (ct.IsCancellationRequested == false)
+			{
+				// Timeout
+				return new ApiError
+				{
+					Kind = ApiErrorKind.Timeout
+				};
+			}
+
+			using (responseMessage)
+			{
+				if (responseMessage.IsSuccessStatusCode)
+				{
+					return ApiResult.Success();
+				}
+
+				return await ReadErrorAsync(responseMessage, ct);
+			}
 		}
 
 		private async Task<ApiResult<T>> SendAsync<T>(HttpRequestMessage request, CancellationToken ct)

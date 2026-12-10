@@ -13,6 +13,6 @@
 		event Action<bool>? LoggedInStatusChanged;
 
 		public Task<ApiResult> Login(string email, string password, CancellationToken ct = default);
-		public Task Logout(CancellationToken ct = default);
+		public Task<ApiResult> Logout(CancellationToken ct = default);
 	}
 }

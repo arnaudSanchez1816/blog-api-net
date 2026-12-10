@@ -11,7 +11,7 @@
 	using Stores;
 	using Utils;
 
-	public partial class CreateTagViewModel : ViewModelBase
+	public partial class CreateTagViewModel : NavigationPageViewModel
 	{
 		private readonly INavigationService _navigationService;
 		private readonly ITagStore _tagStore;
@@ -32,6 +32,11 @@
 		public bool HasErrorMessage
 		{
 			get => string.IsNullOrEmpty(ErrorMessage) == false;
+		}
+
+		public override string Title
+		{
+			get => "Create Tag";
 		}
 
 		public CreateTagViewModel(INavigationService navigationService, ILogger<CreateTagViewModel> logger,

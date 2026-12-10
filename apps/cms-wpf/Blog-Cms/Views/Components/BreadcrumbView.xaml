@@ -1,0 +1,21 @@
+﻿<UserControl x:Class="BlogCms.Views.Components.BreadcrumbView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:BlogCms.ViewModels"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300"
+             d:DataContext="{d:DesignInstance vm:BreadcrumbViewModel}">
+    <Grid>
+        <ui:BreadcrumbBar ItemsSource="{Binding Items}"
+                          Command="{Binding NavigateToCommand}">
+            <ui:BreadcrumbBar.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Title}" />
+                </DataTemplate>
+            </ui:BreadcrumbBar.ItemTemplate>
+        </ui:BreadcrumbBar>
+    </Grid>
+</UserControl>

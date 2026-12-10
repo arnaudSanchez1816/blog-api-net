@@ -16,7 +16,7 @@
 	using Services.Navigation;
 	using Stores;
 
-	public partial class TagListingViewModel : ViewModelBase, INavigationAware, IRecipient<TagCreatedMessage>
+	public partial class TagListingViewModel : NavigationPageViewModel, IRecipient<TagCreatedMessage>
 	{
 		private readonly IDialogService _dialogService;
 		private readonly ILogger<TagListingViewModel> _logger;
@@ -28,9 +28,15 @@
 		{
 			get => _tagStore.Tags;
 		}
-		
+
+		public override string Title
+		{
+			get => "Tags";
+		}
+
 		[ObservableProperty]
 		public partial LoadState State { get; private set; }
+
 		[ObservableProperty]
 		public partial string? ErrorMessage { get; private set; }
 
@@ -46,7 +52,7 @@
 			_messenger.RegisterAll(this);
 		}
 
-		public void OnNavigatedTo()
+		public override void OnNavigatedTo()
 		{
 			LoadTagsCommand.Execute(null);
 		}

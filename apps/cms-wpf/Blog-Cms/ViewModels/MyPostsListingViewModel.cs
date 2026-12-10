@@ -6,9 +6,14 @@
 	using Services.BlogApi;
 	using Services.Navigation;
 
-	public class MyPostsListingViewModel : ViewModelBase, INavigationAware
+	public class MyPostsListingViewModel : NavigationPageViewModel
 	{
 		public PostListViewModel Posts { get; }
+
+		public override string Title
+		{
+			get => "My Posts";
+		}
 
 		public MyPostsListingViewModel(IBlogApiClient apiClient, UserSession userSession,
 			IPostListViewModelFactory postListFactory)
@@ -17,7 +22,7 @@
 				apiClient.GetOwnedPostsAsync(userSession.AccessToken, filter, pagination, ct));
 		}
 
-		public void OnNavigatedTo()
+		public override void OnNavigatedTo()
 		{
 			Posts.LoadPostsCommand.Execute(null);
 		}

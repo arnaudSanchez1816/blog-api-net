@@ -7,7 +7,7 @@
 	using Services.BlogApi;
 	using Services.Navigation;
 
-	public partial class PostContentViewModel : ViewModelBase
+	public partial class PostContentViewModel : NavigationPageViewModel
 	{
 		private readonly IBlogApiClient _apiClient;
 		private readonly INavigationService _navigationService;
@@ -17,7 +17,7 @@
 		[NotifyPropertyChangedFor(nameof(Title), nameof(Body), nameof(PublicationDate), nameof(ReadingTime))]
 		public partial PostResponse? PostDetails { get; private set; }
 
-		public string Title
+		public override string Title
 		{
 			get => PostDetails?.Title ?? string.Empty;
 		}

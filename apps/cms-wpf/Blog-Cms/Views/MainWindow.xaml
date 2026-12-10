@@ -15,19 +15,17 @@
         UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen">
     <Grid>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <Grid Margin="20 10">
-                <Grid.Resources>
-                    <DataTemplate DataType="{x:Type vm:LoginViewModel}">
-                        <views:LoginView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:LoggedInShellViewModel}">
-                        <views:LoggedInShellView />
-                    </DataTemplate>
-                </Grid.Resources>
-                <ContentControl Content="{Binding LoggedInStatusViewModel}" />
-            </Grid>
-        </ScrollViewer>
+        <Grid Margin="20 10">
+            <Grid.Resources>
+                <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                    <views:LoginView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:LoggedInShellViewModel}">
+                    <views:LoggedInShellView />
+                </DataTemplate>
+            </Grid.Resources>
+            <ContentControl Content="{Binding LoggedInStatusViewModel}" />
+        </Grid>
         <ui:ContentDialogHost x:Name="RootDialogHost">
             <ui:ContentDialogHost.Resources>
                 <DataTemplate DataType="{x:Type vmd:EditTagDialogViewModel}">
