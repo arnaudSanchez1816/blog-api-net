@@ -1,22 +1,21 @@
 ﻿namespace BlogCms.ViewModels.PostList
 {
 	using Factories;
+	using Factory;
 	using Microsoft.Extensions.DependencyInjection;
 
 	public class PostListViewModelFactory : IPostListViewModelFactory
 	{
-		private readonly IServiceProvider _serviceProvider;
+		private readonly IViewModelFactory _viewModelFactory;
 
-		public PostListViewModelFactory(IServiceProvider serviceProvider)
+		public PostListViewModelFactory(IViewModelFactory viewModelFactory)
 		{
-			_serviceProvider = serviceProvider;
+			_viewModelFactory = viewModelFactory;
 		}
 
 		public PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate, PostListOptions? options = null)
 		{
-			return ActivatorUtilities.CreateInstance<PostListViewModel>(_serviceProvider,
-				fetchPostsDelegate,
-				options ?? new PostListOptions());
+			return _viewModelFactory.Create<PostListViewModel>(fetchPostsDelegate, options ?? new PostListOptions());
 		}
 	}
 }

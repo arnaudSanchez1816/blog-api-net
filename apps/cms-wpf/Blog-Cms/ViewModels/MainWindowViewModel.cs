@@ -1,6 +1,7 @@
 namespace BlogCms.ViewModels
 {
 	using CommunityToolkit.Mvvm.ComponentModel;
+	using Factory;
 	using Microsoft.Extensions.DependencyInjection;
 	using Services.AuthService;
 
@@ -38,8 +39,13 @@ namespace BlogCms.ViewModels
 		private void ChangeScope<TViewModel>() where TViewModel : ViewModelBase
 		{
 			IServiceScope newScope = _scopeFactory.CreateScope();
-			LoggedInStatusViewModel = newScope.ServiceProvider.GetRequiredService<TViewModel>();
+			IViewModelFactory viewModelFactory = newScope.ServiceProvider.GetRequiredService<IViewModelFactory>();
 
+			TViewModel newRoot = viewModelFactory.Create<TViewModel>();
+			ViewModelBase? previousRoot = LoggedInStatusViewModel;
+			LoggedInStatusViewModel = newRoot;
+			previousRoot?.Dispose();
+			
 			_currentScope?.Dispose();
 			_currentScope = newScope;
 		}

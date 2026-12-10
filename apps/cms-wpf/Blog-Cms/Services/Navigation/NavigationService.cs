@@ -1,16 +1,16 @@
 ﻿namespace BlogCms.Services.Navigation
 {
-	using Microsoft.Extensions.DependencyInjection;
 	using ViewModels;
+	using ViewModels.Factory;
 
-	public class NavigationService : INavigationService
+	public class NavigationService : INavigationService, IDisposable
 	{
-		private readonly IServiceProvider _serviceProvider;
 		private readonly Stack<ViewModelBase> _navigationStack;
+		private readonly IViewModelFactory _viewModelFactory;
 
-		public NavigationService(IServiceProvider serviceProvider)
+		public NavigationService(IViewModelFactory viewModelFactory)
 		{
-			_serviceProvider = serviceProvider;
+			_viewModelFactory = viewModelFactory;
 			_navigationStack = new Stack<ViewModelBase>();
 		}
 
@@ -34,22 +34,24 @@
 				viewModel.Dispose();
 			}
 
-			TViewModel rootViewModel = ActivatorUtilities.CreateInstance<TViewModel>(_serviceProvider, parameters);
+			TViewModel rootViewModel = _viewModelFactory.Create<TViewModel>(parameters);
 			if (rootViewModel is INavigationAware navigationAware)
 			{
 				navigationAware.OnNavigatedTo();
 			}
+
 			_navigationStack.Push(rootViewModel);
 			CurrentViewModelChanged?.Invoke(rootViewModel);
 		}
 
 		public void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : ViewModelBase
 		{
-			TViewModel newViewModel = ActivatorUtilities.CreateInstance<TViewModel>(_serviceProvider, parameters);
+			TViewModel newViewModel = _viewModelFactory.Create<TViewModel>(parameters);
 			if (newViewModel is INavigationAware navigationAware)
 			{
 				navigationAware.OnNavigatedTo();
 			}
+
 			_navigationStack.Push(newViewModel);
 			CurrentViewModelChanged?.Invoke(newViewModel);
 		}
@@ -79,6 +81,11 @@
 				ViewModelBase vm = _navigationStack.Pop();
 				vm.Dispose();
 			}
+		}
+
+		public void Dispose()
+		{
+			Clear();
 		}
 	}
 }

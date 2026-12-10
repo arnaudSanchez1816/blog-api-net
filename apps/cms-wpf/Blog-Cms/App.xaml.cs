@@ -10,6 +10,7 @@ namespace BlogCms
 	using Microsoft.Extensions.Logging;
 	using Stores;
 	using ViewModels;
+	using ViewModels.Factory;
 	using ViewModels.PostList;
 	using Views;
 
@@ -29,11 +30,9 @@ namespace BlogCms
 			builder.Services.AddSingleton<MainWindow>();
 			builder.Services.AddSingleton<MainWindowViewModel>();
 
-			// Both scoped since the MainWindowViewModel will create a different scope depending on the AuthService loggedIn status
-			builder.Services.AddScoped<LoginViewModel>();
-			builder.Services.AddScoped<LoggedInShellViewModel>();
 			// Scoped to logged-in user scope
 			builder.Services.AddScoped<ITagStore, TagStore>();
+			builder.Services.AddScoped<IViewModelFactory, ViewModelFactory>();
 			// To send message between stores/view models without references/events.
 			builder.Services.AddScoped<IMessenger, WeakReferenceMessenger>();
 			// Scoped since PostListViewModelFactory has scoped dependency
