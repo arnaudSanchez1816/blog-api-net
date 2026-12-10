@@ -12,17 +12,10 @@
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:TagListingViewModel}">
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <ui:TextBlock Grid.Row="0" Style="{StaticResource Header}" Text="Tags" />
-        <stateContentPresenter:StateContentPresenter Grid.Row="1"
-                                                     Margin="0 20 0 0"
-                                                     State="{Binding State}"
-                                                     ErrorMessage="{Binding ErrorMessage}"
-                                                     EmptyText="No posts found.">
+        <stateContentPresenter:StateContentPresenter
+            State="{Binding State}"
+            ErrorMessage="{Binding ErrorMessage}"
+            EmptyText="No posts found.">
             <StackPanel Orientation="Vertical">
                 <ui:Button Content="Add new tag" Appearance="Primary"
                            Command="{Binding CreateTagCommand}" />

@@ -13,18 +13,16 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <ui:TextBlock Grid.Row="0" Text="Create Tag" Style="{StaticResource Header}" />
-        <StackPanel Grid.Row="1" Orientation="Vertical">
+        <StackPanel Grid.Row="0" Orientation="Vertical">
             <Label Content="_Name" Target="TextBoxTagName" />
             <ui:TextBox Name="TextBoxTagName" Text="{Binding TagName}" MaxLength="30" />
         </StackPanel>
-        <StackPanel Grid.Row="2" Orientation="Vertical">
+        <StackPanel Grid.Row="1" Orientation="Vertical">
             <Label Content="_Slug" Target="TextBoxTagSlug" />
             <ui:TextBox Name="TextBoxTagSlug" Text="{Binding TagSlug}" MaxLength="30" />
         </StackPanel>
-        <StackPanel Grid.Row="3" Orientation="Vertical">
+        <StackPanel Grid.Row="2" Orientation="Vertical">
             <ui:Button Content="Create Tag" Command="{Binding CreateNewTagCommand}" />
             <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorMessage}"
                        Visibility="{Binding HasErrorMessage, Converter={StaticResource BoolToVisibility}}" />
