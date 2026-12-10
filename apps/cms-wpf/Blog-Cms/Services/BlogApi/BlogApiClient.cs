@@ -1,7 +1,9 @@
 ﻿namespace BlogCms.Services.BlogApi
 {
 	using System.Collections.Specialized;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Net.Http;
+	using System.Net.Http.Headers;
 	using System.Net.Http.Json;
 	using System.Text.Json;
 	using System.Web;
@@ -20,10 +22,12 @@
 			_httpClient = httpClient;
 		}
 
-		public async Task<PostResponse> GetPostAsync(string slug, CancellationToken ct = default)
+		public async Task<ApiResult<PostResponse>> GetPostAsync(string slug, string accessToken,
+			CancellationToken ct = default)
 		{
-			PostResponse? response = await _httpClient.GetFromJsonAsync<PostResponse>($"api/v1/posts/{slug}", ct);
-			return response ?? throw new InvalidOperationException("Empty response from the API.");
+			HttpRequestMessage requestMessage =
+				CreateRequestMessage(HttpMethod.Get, $"api/v1/posts/{slug}", accessToken);
+			return await SendAsync<PostResponse>(requestMessage, ct);
 		}
 
 		public async Task<GetPostsResponse> GetPostsAsync(GetPostsFilterQuery? filterQuery = null,
@@ -108,14 +112,14 @@
 
 		public Task<ApiResult<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default)
 		{
-			HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Post, "api/v1/auth/login");
-			requestMessage.Content = JsonContent.Create(request);
+			HttpRequestMessage requestMessage =
+				CreateRequestMessage(HttpMethod.Post, "api/v1/auth/login", content: request);
 			return SendAsync<LoginResponse>(requestMessage, ct);
 		}
 
 		public Task<ApiResult> LogoutAsync(CancellationToken ct = default)
 		{
-			HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Get, "api/v1/auth/logout");
+			HttpRequestMessage requestMessage = CreateRequestMessage(HttpMethod.Get, "api/v1/auth/logout");
 			return SendAsync(requestMessage, ct);
 		}
 
@@ -150,6 +154,23 @@
 			}
 
 			return url;
+		}
+
+		private static HttpRequestMessage CreateRequestMessage(HttpMethod method, [StringSyntax("Uri")] string uri,
+			string? accessToken = null, object? content = null)
+		{
+			HttpRequestMessage requestMessage = new HttpRequestMessage(method, uri);
+			if (accessToken is not null)
+			{
+				requestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+			}
+
+			if (content is not null)
+			{
+				requestMessage.Content = JsonContent.Create(content);
+			}
+
+			return requestMessage;
 		}
 
 		private async Task<ApiResult> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -234,7 +255,7 @@
 				{
 					problem = await response.Content.ReadFromJsonAsync<ProblemDetailsDto>(ct);
 				}
-				catch (JsonException e)
+				catch (JsonException)
 				{
 					// Can't parse the error body
 				}

@@ -1,9 +1,11 @@
 ﻿namespace BlogCms.ViewModels
 {
+	using System.Globalization;
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Microsoft.Extensions.Logging;
+	using Services.AuthService;
 	using Services.BlogApi;
 	using Services.Navigation;
 
@@ -11,6 +13,7 @@
 	{
 		private readonly IBlogApiClient _apiClient;
 		private readonly INavigationService _navigationService;
+		private readonly UserSession _userSession;
 		private readonly ILogger<PostContentViewModel> _logger;
 
 		[ObservableProperty]
@@ -29,7 +32,9 @@
 
 		public string PublicationDate
 		{
-			get => PostDetails is null ? string.Empty : PostDetails.PublishedAt?.ToString("d") ?? "Unpublished";
+			get => PostDetails is null
+				? string.Empty
+				: PostDetails.PublishedAt?.ToString("d", CultureInfo.InvariantCulture) ?? "Unpublished";
 		}
 
 		public string ReadingTime
@@ -44,10 +49,11 @@
 		public partial PostContentState State { get; private set; }
 
 		public PostContentViewModel(INavigationService navigationService, IBlogApiClient apiClient, string postSlug,
-			ILogger<PostContentViewModel> logger)
+			ILogger<PostContentViewModel> logger, UserSession userSession)
 		{
 			_apiClient = apiClient;
 			_logger = logger;
+			_userSession = userSession;
 			_navigationService = navigationService;
 			LoadPostDetailsCommand.Execute(postSlug);
 		}
@@ -57,16 +63,16 @@
 		{
 			State = PostContentState.Loading;
 			ErrorMessage = null;
-			try
-			{
-				PostDetails = await _apiClient.GetPostAsync(slug);
-				State = PostContentState.Loaded;
-			}
-			catch (Exception e)
+			ApiResult<PostResponse> result = await _apiClient.GetPostAsync(slug, _userSession.AccessToken);
+			if (result.IsSuccess == false)
 			{
 				State = PostContentState.Error;
-				ErrorMessage = $"Failed to load post content: {e.Message}";
-				_logger.LogError(e, "Failed to load post details.");
+				ErrorMessage = result.Error.Message;
+			}
+			else
+			{
+				State = PostContentState.Loaded;
+				PostDetails = result.Value;
 			}
 		}
 
