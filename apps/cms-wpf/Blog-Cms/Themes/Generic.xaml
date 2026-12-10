@@ -2,5 +2,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Blog-Cms;component/Controls/LoadingSpinner/LoadingSpinner.xaml" />
+        <ResourceDictionary Source="/Blog-Cms;component/Controls/StateContentPresenter/StateContentPresenter.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

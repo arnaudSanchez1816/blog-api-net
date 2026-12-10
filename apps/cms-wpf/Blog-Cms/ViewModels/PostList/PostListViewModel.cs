@@ -6,6 +6,7 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Controls.StateContentPresenter;
 	using Services.Navigation;
 
 	public delegate Task<GetPostsResponse> FetchPostsDelegate(GetPostsFilterQuery filter, PaginationQuery pagination,
@@ -25,7 +26,7 @@
 		private readonly INavigationService _navigationService;
 
 		[ObservableProperty]
-		public partial PostListState State { get; private set; }
+		public partial LoadState State { get; private set; }
 
 		[ObservableProperty]
 		public partial string? ErrorMessage { get; private set; }
@@ -44,7 +45,7 @@
 		private async Task LoadPosts(CancellationToken ct)
 		{
 			ErrorMessage = null;
-			State = PostListState.Loading;
+			State = LoadState.Loading;
 			try
 			{
 				GetPostsResponse getPostsResponse = await _fetchPosts(new GetPostsFilterQuery
@@ -63,11 +64,11 @@
 					Posts.Add(post);
 				}
 
-				State = Posts.Count > 0 ? PostListState.Loaded : PostListState.Empty;
+				State = Posts.Count > 0 ? LoadState.Loaded : LoadState.Empty;
 			}
 			catch (Exception)
 			{
-				State = PostListState.Error;
+				State = LoadState.Error;
 				ErrorMessage = "Failed to load posts";
 			}
 		}
@@ -76,14 +77,6 @@
 		private void OpenPost(PostSummaryResponse post)
 		{
 			_navigationService.NavigateTo<PostContentViewModel>(post.Slug);
-		}
-
-		public enum PostListState
-		{
-			Loading,
-			Loaded,
-			Empty,
-			Error
 		}
 	}
 }

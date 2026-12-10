@@ -7,6 +7,7 @@
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
              xmlns:responses="clr-namespace:BlogApi.Contracts.V1.Responses;assembly=Blog-Api.Contracts"
              xmlns:loadingSpinner="clr-namespace:BlogCms.Controls.LoadingSpinner"
+             xmlns:stateContentPresenter="clr-namespace:BlogCms.Controls.StateContentPresenter"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:TagListingViewModel}">
@@ -17,86 +18,17 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ui:TextBlock Grid.Row="0" Style="{StaticResource Header}" Text="Tags" />
-        <StackPanel Grid.Row="1" Orientation="Horizontal">
-            <ui:Button Content="Add new tag" Appearance="Primary" Command="{Binding CreateTagCommand}" />
-            <ui:Button Content="Refresh" Command="{Binding RefreshTagsCommand}">
-                <ui:Button.Style>
-                    <Style TargetType="ui:Button">
-                        <Setter Property="IsEnabled" Value="False" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Empty}">
-                                <Setter Property="IsEnabled" Value="True" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Loaded}">
-                                <Setter Property="IsEnabled" Value="True" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ui:Button.Style>
-            </ui:Button>
-        </StackPanel>
-        <Grid Grid.Row="2" Margin="0 25 0 0">
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Hidden" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Loading}">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
-                <loadingSpinner:LoadingSpinner IsLoading="True" />
-            </StackPanel>
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Hidden" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Error}">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
-                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Style="{StaticResource ErrorMessage}" />
-                <Button
-                    Content="Retry"
-                    Command="{Binding LoadTagsCommand}"
-                    Margin="0 6 0 0" />
-            </StackPanel>
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Hidden" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Empty}">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
-                <TextBlock Text="No tags found." />
-            </StackPanel>
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Hidden" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding State}"
-                                         Value="{x:Static viewModels:TagListingViewModel+TagListingState.Loaded}">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <ui:ListView ItemsSource="{Binding Tags}">
+        <stateContentPresenter:StateContentPresenter Grid.Row="1"
+                                                     Margin="0 20 0 0"
+                                                     State="{Binding State}"
+                                                     ErrorMessage="{Binding ErrorMessage}"
+                                                     EmptyText="No posts found.">
+            <StackPanel Orientation="Vertical">
+                <ui:Button Content="Add new tag" Appearance="Primary"
+                           Command="{Binding CreateTagCommand}" />
+                <ui:ListView
+                    Margin="0 10 0 0"
+                    ItemsSource="{Binding Tags}">
                     <ui:ListView.Resources>
                         <ContextMenu x:Key="TagContextMenu" x:Shared="False">
                             <MenuItem Header="Edit"
@@ -125,7 +57,7 @@
                         </ui:GridView>
                     </ui:ListView.View>
                 </ui:ListView>
-            </Grid>
-        </Grid>
+            </StackPanel>
+        </stateContentPresenter:StateContentPresenter>
     </Grid>
 </UserControl>

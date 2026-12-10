@@ -7,6 +7,7 @@
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using CommunityToolkit.Mvvm.Messaging;
+	using Controls.StateContentPresenter;
 	using Dialogs;
 	using Extensions;
 	using Messages;
@@ -17,14 +18,6 @@
 
 	public partial class TagListingViewModel : ViewModelBase, INavigationAware, IRecipient<TagCreatedMessage>
 	{
-		public enum TagListingState
-		{
-			Loading,
-			Error,
-			Empty,
-			Loaded
-		}
-
 		private readonly IDialogService _dialogService;
 		private readonly ILogger<TagListingViewModel> _logger;
 		private readonly IMessenger _messenger;
@@ -35,12 +28,11 @@
 		{
 			get => _tagStore.Tags;
 		}
-
+		
+		[ObservableProperty]
+		public partial LoadState State { get; private set; }
 		[ObservableProperty]
 		public partial string? ErrorMessage { get; private set; }
-
-		[ObservableProperty]
-		public partial TagListingState State { get; private set; }
 
 		public TagListingViewModel(INavigationService navigationService, ILogger<TagListingViewModel> logger,
 			ITagStore tagStore, IMessenger messenger, IDialogService dialogService)
@@ -66,9 +58,9 @@
 
 		private void OnTagsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 		{
-			if (State is TagListingState.Empty or TagListingState.Loaded)
+			if (State is LoadState.Empty or LoadState.Loaded)
 			{
-				State = Tags.Count > 0 ? TagListingState.Loaded : TagListingState.Empty;
+				State = Tags.Count > 0 ? LoadState.Loaded : LoadState.Empty;
 			}
 		}
 
@@ -80,16 +72,16 @@
 
 		private async Task LoadTagsInternal(bool forceRefresh, CancellationToken ct)
 		{
-			State = TagListingState.Loading;
+			State = LoadState.Loading;
 			ErrorMessage = null;
 			try
 			{
 				await _tagStore.LoadAsync(forceRefresh, ct);
-				State = Tags.Count > 0 ? TagListingState.Loaded : TagListingState.Empty;
+				State = Tags.Count > 0 ? LoadState.Loaded : LoadState.Empty;
 			}
 			catch (Exception e)
 			{
-				State = TagListingState.Error;
+				State = LoadState.Error;
 				ErrorMessage = $"Failed to load tags: {e.Message}";
 				_logger.LogError(e, "Failed to load tags.");
 			}
