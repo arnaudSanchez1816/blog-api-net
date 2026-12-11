@@ -1,7 +1,7 @@
 ﻿namespace BlogCms.Services.AuthService
 {
 	using System.Diagnostics.CodeAnalysis;
-	using BlogApi;
+	using Http;
 
 	public interface IAuthService
 	{
@@ -14,5 +14,6 @@
 
 		public Task<ApiResult> Login(string email, string password, CancellationToken ct = default);
 		public Task<ApiResult> Logout(CancellationToken ct = default);
+		public Task<ApiResult<string>> RefreshTokenAsync(string rejectedToken, CancellationToken ct = default);
 	}
 }

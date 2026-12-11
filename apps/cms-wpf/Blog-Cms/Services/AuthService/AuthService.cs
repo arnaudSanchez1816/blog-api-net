@@ -1,19 +1,21 @@
 ﻿namespace BlogCms.Services.AuthService
 {
-	using BlogApi;
 	using global::BlogApi.Contracts.V1.Responses;
+	using Http;
+	using Http.Clients;
 	using Microsoft.Extensions.Logging;
 	using Models;
 
 	public class AuthService : IAuthService
 	{
-		private readonly IBlogApiClient _apiClient;
+		private readonly IAuthApiClient _apiClient;
 		private readonly ILogger<AuthService> _logger;
+		private readonly SemaphoreSlim _refreshLock = new SemaphoreSlim(1, 1);
 
-		public AuthService(IBlogApiClient apiClient, ILogger<AuthService> logger)
+		public AuthService(ILogger<AuthService> logger, IAuthApiClient apiClient)
 		{
-			_apiClient = apiClient;
 			_logger = logger;
+			_apiClient = apiClient;
 		}
 
 		public bool IsLoggedIn
@@ -50,9 +52,46 @@
 		public async Task<ApiResult> Logout(CancellationToken ct = default)
 		{
 			ApiResult result = await _apiClient.LogoutAsync(ct);
+			EndSession();
+			return result;
+		}
+
+		public async Task<ApiResult<string>> RefreshTokenAsync(string rejectedToken, CancellationToken ct = default)
+		{
+			await _refreshLock.WaitAsync(ct);
+			try
+			{
+				if (CurrentSession != null && CurrentSession.AccessToken != rejectedToken)
+				{
+					// Token was already refresh, send the new one
+					return CurrentSession.AccessToken;
+				}
+
+				ApiResult<GetAccessTokenResponse> result = await _apiClient.RefreshTokenAsync(ct);
+				if (result.IsSuccess == false)
+				{
+					EndSession();
+					return new ApiError
+					{
+						Kind = ApiErrorKind.Unauthorized,
+						Message = "Session expired, login again to continue."
+					};
+				}
+
+				CurrentSession!.AccessToken = result.Value.AccessToken;
+
+				return result.Value.AccessToken;
+			}
+			finally
+			{
+				_refreshLock.Release();
+			}
+		}
+
+		private void EndSession()
+		{
 			CurrentSession = null;
 			LoggedInStatusChanged?.Invoke(IsLoggedIn);
-			return result;
 		}
 	}
 }

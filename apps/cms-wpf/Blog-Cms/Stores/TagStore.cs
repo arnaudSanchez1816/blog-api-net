@@ -4,10 +4,10 @@
 	using BlogApi.Contracts.V1.Requests;
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.Messaging;
+	using Http.Clients;
 	using Messages;
 	using Microsoft.Extensions.Logging;
 	using Services.AuthService;
-	using Services.BlogApi;
 
 	public class TagStore : ITagStore
 	{

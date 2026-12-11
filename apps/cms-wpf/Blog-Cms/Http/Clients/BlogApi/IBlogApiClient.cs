@@ -1,9 +1,8 @@
-﻿namespace BlogCms.Services.BlogApi
+﻿namespace BlogCms.Http.Clients
 {
-	using global::BlogApi.Contracts.V1.Requests;
-	using global::BlogApi.Contracts.V1.Requests.Queries;
-	using global::BlogApi.Contracts.V1.Responses;
-	using Models;
+	using BlogApi.Contracts.V1.Requests;
+	using BlogApi.Contracts.V1.Requests.Queries;
+	using BlogApi.Contracts.V1.Responses;
 
 	public interface IBlogApiClient
 	{
@@ -28,9 +27,5 @@
 		public Task DeleteTagAsync(string accessToken, string tagSlug, CancellationToken ct = default);
 
 		public Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default);
-
-		public Task<ApiResult<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default);
-
-		public Task<ApiResult> LogoutAsync(CancellationToken ct = default);
 	}
 }

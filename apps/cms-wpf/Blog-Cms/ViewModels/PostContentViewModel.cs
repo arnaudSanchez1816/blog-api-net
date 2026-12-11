@@ -4,9 +4,10 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Http;
+	using Http.Clients;
 	using Microsoft.Extensions.Logging;
 	using Services.AuthService;
-	using Services.BlogApi;
 	using Services.Navigation;
 
 	public partial class PostContentViewModel : NavigationPageViewModel

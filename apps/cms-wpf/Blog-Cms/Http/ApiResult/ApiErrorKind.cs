@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Services.BlogApi
+﻿namespace BlogCms.Http
 {
 	public enum ApiErrorKind
 	{

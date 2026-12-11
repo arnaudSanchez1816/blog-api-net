@@ -5,7 +5,7 @@
 	public sealed record UserSession
 	{
 		public required UserResponse User { get; init; }
-		public required string AccessToken { get; init; }
+		public required string AccessToken { get; set; }
 
 		public string Username
 		{

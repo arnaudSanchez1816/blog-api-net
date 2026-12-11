@@ -3,10 +3,10 @@
 	using BlogApi.Contracts.V1.Requests;
 	using CommunityToolkit.Mvvm.Input;
 	using Factories;
+	using Http.Clients;
 	using Microsoft.Extensions.Logging;
 	using PostList;
 	using Services.AuthService;
-	using Services.BlogApi;
 	using Services.Navigation;
 
 	public partial class HomepageViewModel : NavigationPageViewModel

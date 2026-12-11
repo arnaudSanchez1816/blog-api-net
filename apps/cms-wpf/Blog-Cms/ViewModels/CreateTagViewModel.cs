@@ -5,8 +5,6 @@
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Microsoft.Extensions.Logging;
-	using Services.AuthService;
-	using Services.BlogApi;
 	using Services.Navigation;
 	using Stores;
 	using Utils;

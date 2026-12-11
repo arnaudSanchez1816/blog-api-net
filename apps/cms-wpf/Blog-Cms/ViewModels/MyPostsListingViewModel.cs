@@ -1,10 +1,9 @@
 ﻿namespace BlogCms.ViewModels
 {
 	using Factories;
+	using Http.Clients;
 	using PostList;
 	using Services.AuthService;
-	using Services.BlogApi;
-	using Services.Navigation;
 
 	public class MyPostsListingViewModel : NavigationPageViewModel
 	{
