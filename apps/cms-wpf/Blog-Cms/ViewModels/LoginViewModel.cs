@@ -3,7 +3,6 @@
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Http;
-	using Microsoft.Extensions.Logging;
 	using Services.AuthService;
 	using Services.Navigation;
 	using Wpf.Ui.Controls;

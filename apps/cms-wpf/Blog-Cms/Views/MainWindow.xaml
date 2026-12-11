@@ -15,17 +15,8 @@
         UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen">
     <Grid>
-        <Grid Margin="20 10">
-            <Grid.Resources>
-                <DataTemplate DataType="{x:Type vm:LoginViewModel}">
-                    <views:LoginView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:LoggedInShellViewModel}">
-                    <views:LoggedInShellView />
-                </DataTemplate>
-            </Grid.Resources>
-            <ContentPresenter Content="{Binding LoggedInStatusViewModel}" />
-        </Grid>
+        <ContentPresenter Content="{Binding LoggedInStatusViewModel}"
+                          Margin="20 10" />
         <ui:ContentDialogHost x:Name="RootDialogHost" IsTabStop="False">
             <ui:ContentDialogHost.Resources>
                 <DataTemplate DataType="{x:Type vmd:EditTagDialogViewModel}">

@@ -37,32 +37,6 @@
             </ScrollViewer>
         </DockPanel>
         <Grid Grid.Column="1">
-            <Grid.Resources>
-                <DataTemplate DataType="{x:Type vm:HomepageViewModel}">
-                    <views:HomepageView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:PostListingViewModel}">
-                    <views:PostListingView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:MyPostsListingViewModel}">
-                    <views:MyPostsListingView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:PostContentViewModel}">
-                    <views:PostContentView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:TagListingViewModel}">
-                    <views:TagListingView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:CreateTagViewModel}">
-                    <views:CreateTagView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:BreadcrumbViewModel}">
-                    <componentViews:BreadcrumbView />
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type vm:LoggedInUserDetailsViewModel}">
-                    <componentViews:LoggedInUserDetailsView />
-                </DataTemplate>
-            </Grid.Resources>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />

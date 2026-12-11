@@ -37,7 +37,7 @@ namespace BlogCms
 			builder.Services.AddScoped<IMessenger, WeakReferenceMessenger>();
 			// Scoped since PostListViewModelFactory has scoped dependency
 			builder.Services.AddScoped<IPostListViewModelFactory, PostListViewModelFactory>();
-			
+
 			DispatcherUnhandledException += OnDispatcherUnhandledException;
 			TaskScheduler.UnobservedTaskException += TaskSchedulerOnUnobservedTaskException;
 
@@ -61,6 +61,7 @@ namespace BlogCms
 		protected override async void OnStartup(StartupEventArgs e)
 		{
 			base.OnStartup(e);
+			ViewRegistry.RegisterViews(Resources, typeof(App).Assembly);
 			await _host.StartAsync();
 
 			_host.Services.GetRequiredService<MainWindow>().Show();

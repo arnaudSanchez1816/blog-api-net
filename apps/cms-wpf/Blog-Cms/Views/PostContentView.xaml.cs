@@ -4,9 +4,15 @@
 	using System.Windows.Controls;
 	using System.Windows.Input;
 	using System.Windows.Media;
+	using ViewModels;
 
-	public partial class PostContentView : UserControl
+	public partial class PostContentView : UserControl, IView<PostContentViewModel>
 	{
+		public PostContentViewModel? ViewModel
+		{
+			get => DataContext as PostContentViewModel;
+		}
+
 		public PostContentView()
 		{
 			InitializeComponent();

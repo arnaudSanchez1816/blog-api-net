@@ -1,8 +1,0 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:postList="clr-namespace:BlogCms.ViewModels.PostList"
-                    xmlns:components="clr-namespace:BlogCms.Views.Components">
-    <DataTemplate DataType="{x:Type postList:PostListViewModel}">
-        <components:PostListView />
-    </DataTemplate>
-</ResourceDictionary>
