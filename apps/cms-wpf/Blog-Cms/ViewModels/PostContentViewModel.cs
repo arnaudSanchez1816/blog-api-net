@@ -4,17 +4,14 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Controls.StateContentPresenter;
 	using Http;
 	using Http.Clients;
-	using Microsoft.Extensions.Logging;
-	using Services.AuthService;
 	using Services.Navigation;
 
 	public partial class PostContentViewModel : NavigationPageViewModel
 	{
 		private readonly IBlogApiClient _apiClient;
-		private readonly INavigationService _navigationService;
-		private readonly ILogger<PostContentViewModel> _logger;
 
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(Title), nameof(Body), nameof(PublicationDate), nameof(ReadingTime))]
@@ -46,46 +43,30 @@
 		public partial string? ErrorMessage { get; private set; }
 
 		[ObservableProperty]
-		public partial PostContentState State { get; private set; }
+		public partial LoadState State { get; private set; }
 
-		public PostContentViewModel(INavigationService navigationService, IBlogApiClient apiClient, string postSlug,
-			ILogger<PostContentViewModel> logger)
+		public PostContentViewModel(IBlogApiClient apiClient, string postSlug)
 		{
 			_apiClient = apiClient;
-			_logger = logger;
-			_navigationService = navigationService;
 			LoadPostDetailsCommand.Execute(postSlug);
 		}
 
 		[RelayCommand]
 		private async Task LoadPostDetails(string slug)
 		{
-			State = PostContentState.Loading;
+			State = LoadState.Loading;
 			ErrorMessage = null;
 			ApiResult<PostResponse> result = await _apiClient.GetPostAsync(slug);
 			if (result.IsSuccess == false)
 			{
-				State = PostContentState.Error;
+				State = LoadState.Error;
 				ErrorMessage = result.Error.Message;
 			}
 			else
 			{
-				State = PostContentState.Loaded;
+				State = LoadState.Loaded;
 				PostDetails = result.Value;
 			}
-		}
-
-		[RelayCommand]
-		private void GoBack()
-		{
-			_navigationService.GoBack();
-		}
-
-		public enum PostContentState
-		{
-			Loading,
-			Error,
-			Loaded
 		}
 	}
 }

@@ -6,64 +6,19 @@
              xmlns:md="http://schemas.lepo.co/wpfui/2022/xaml/markdown"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
-             xmlns:loadingSpinner="clr-namespace:BlogCms.Controls.LoadingSpinner"
+             xmlns:scp="clr-namespace:BlogCms.Controls.StateContentPresenter"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:PostContentViewModel}">
-    <Grid>
+    <scp:StateContentPresenter State="{Binding State}"
+                               ErrorMessage="{Binding ErrorMessage}">
         <Grid>
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Hidden" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding State}"
-                                     Value="{x:Static viewModels:PostContentViewModel+PostContentState.Loading}">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
-            <loadingSpinner:LoadingSpinner />
-        </Grid>
-        <Grid>
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Hidden" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding State}"
-                                     Value="{x:Static viewModels:PostContentViewModel+PostContentState.Error}">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
-            <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Style="{StaticResource ErrorMessage}" />
-        </Grid>
-        <Grid>
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Hidden" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding State}"
-                                     Value="{x:Static viewModels:PostContentViewModel+PostContentState.Loaded}">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <ui:TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource Header}" />
-                <Button Grid.Column="1" Command="{Binding GoBackCommand}" Content="Back" Width="100" />
-            </Grid>
+            <ui:TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource Header}" />
             <StackPanel Grid.Row="1" Orientation="Horizontal">
                 <TextBlock Text="{Binding PublicationDate}" />
                 <TextBlock Text="{Binding ReadingTime}" Margin="10 0 0 0" />
@@ -72,5 +27,5 @@
                                Markdown="{Binding Body}"
                                PreviewMouseWheel="MarkdownViewer_PreviewMouseWheel" />
         </Grid>
-    </Grid>
+    </scp:StateContentPresenter>
 </UserControl>
