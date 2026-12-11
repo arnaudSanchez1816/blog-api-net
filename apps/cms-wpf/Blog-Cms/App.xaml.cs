@@ -27,6 +27,7 @@ namespace BlogCms
 			builder.Services.InstallNavigation();
 			builder.Services.InstallAuthentication();
 			builder.Services.InstallContentDialogs();
+			builder.Services.InstallNotifications();
 			builder.Services.AddSingleton<MainWindow>();
 			builder.Services.AddSingleton<MainWindowViewModel>();
 

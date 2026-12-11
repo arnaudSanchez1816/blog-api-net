@@ -2,13 +2,19 @@
 {
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using CommunityToolkit.Mvvm.Messaging;
 	using Factory;
-	using Services.Navigation;
+	using Messages.Auth;
+	using Services.AuthService;
+	using Services.NotificationService;
 	using Wpf.Ui.Controls;
+	using INavigationService = Services.Navigation.INavigationService;
 
-	public partial class LoggedInShellViewModel : ViewModelBase
+	public partial class LoggedInShellViewModel : ViewModelBase, IRecipient<SessionEndedMessage>
 	{
 		private readonly INavigationService _navigationService;
+		private readonly INotificationService _notificationService;
+		private readonly IMessenger _messenger;
 
 		public IReadOnlyList<NavigationItem> NavigationItems { get; }
 
@@ -28,9 +34,12 @@
 			get => _navigationService.CanGoBack;
 		}
 
-		public LoggedInShellViewModel(INavigationService navigationService, IViewModelFactory viewModelFactory)
+		public LoggedInShellViewModel(IMessenger messenger, INavigationService navigationService,
+			IViewModelFactory viewModelFactory, INotificationService notificationService)
 		{
+			_messenger = messenger;
 			_navigationService = navigationService;
+			_notificationService = notificationService;
 			_navigationService.CurrentViewModelChanged += OnCurrentViewModelChanged;
 			NavigationItems =
 			[
@@ -62,6 +71,7 @@
 			SelectedNavigationItem = NavigationItems[0];
 			Breadcrumb = viewModelFactory.Create<BreadcrumbViewModel>();
 			CurrentUser = viewModelFactory.Create<LoggedInUserDetailsViewModel>();
+			_messenger.RegisterAll(this);
 		}
 
 		private void OnCurrentViewModelChanged(ViewModelBase obj)
@@ -83,6 +93,7 @@
 
 		public override void Dispose()
 		{
+			_messenger.UnregisterAll(this);
 			_navigationService.CurrentViewModelChanged -= OnCurrentViewModelChanged;
 			_navigationService.Clear();
 			base.Dispose();
@@ -93,6 +104,24 @@
 			public required string Title { get; init; }
 			public required SymbolRegular Icon { get; init; }
 			public required Action<INavigationService> NavigateCallback { get; init; }
+		}
+
+		public void Receive(SessionEndedMessage message)
+		{
+			SessionEndReason reason = message.Reason;
+			switch (reason)
+			{
+				case SessionEndReason.Logout:
+					_notificationService.ShowSuccess("Logged out",
+						"You have successfully logged out.",
+						TimeSpan.FromSeconds(2));
+					break;
+				case SessionEndReason.Expired:
+					_notificationService.ShowWarning("Session expired",
+						"Your session has expired, please login again.",
+						TimeSpan.FromSeconds(5));
+					break;
+			}
 		}
 	}
 }

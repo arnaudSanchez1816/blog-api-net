@@ -24,5 +24,6 @@
                 </DataTemplate>
             </ui:ContentDialogHost.Resources>
         </ui:ContentDialogHost>
+        <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
     </Grid>
 </Window>

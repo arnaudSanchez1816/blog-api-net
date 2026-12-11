@@ -6,11 +6,13 @@ namespace BlogCms.Views
 
 	public partial class MainWindow : Window
 	{
-		public MainWindow(MainWindowViewModel viewModel, IContentDialogService contentDialogService)
+		public MainWindow(MainWindowViewModel viewModel, IContentDialogService contentDialogService,
+			ISnackbarService snackbarService)
 		{
 			InitializeComponent();
 			DataContext = viewModel;
 			contentDialogService.SetDialogHost(RootDialogHost);
+			snackbarService.SetSnackbarPresenter(SnackbarPresenter);
 		}
 	}
 }

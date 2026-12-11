@@ -1,8 +1,10 @@
 ﻿namespace BlogCms.Services.AuthService
 {
-	using global::BlogApi.Contracts.V1.Responses;
+	using CommunityToolkit.Mvvm.Messaging;
+	using BlogApi.Contracts.V1.Responses;
 	using Http;
 	using Http.Clients;
+	using Messages.Auth;
 	using Microsoft.Extensions.Logging;
 	using Models;
 
@@ -10,12 +12,14 @@
 	{
 		private readonly IAuthApiClient _apiClient;
 		private readonly ILogger<AuthService> _logger;
+		private readonly IMessenger _messenger;
 		private readonly SemaphoreSlim _refreshLock = new SemaphoreSlim(1, 1);
 
-		public AuthService(ILogger<AuthService> logger, IAuthApiClient apiClient)
+		public AuthService(ILogger<AuthService> logger, IAuthApiClient apiClient, IMessenger messenger)
 		{
 			_logger = logger;
 			_apiClient = apiClient;
+			_messenger = messenger;
 		}
 
 		public bool IsLoggedIn
@@ -52,7 +56,7 @@
 		public async Task<ApiResult> Logout(CancellationToken ct = default)
 		{
 			ApiResult result = await _apiClient.LogoutAsync(ct);
-			EndSession();
+			EndSession(SessionEndReason.Logout);
 			return result;
 		}
 
@@ -70,7 +74,7 @@
 				ApiResult<GetAccessTokenResponse> result = await _apiClient.RefreshTokenAsync(ct);
 				if (result.IsSuccess == false)
 				{
-					EndSession();
+					EndSession(SessionEndReason.Expired);
 					return new ApiError
 					{
 						Kind = ApiErrorKind.Unauthorized,
@@ -88,10 +92,11 @@
 			}
 		}
 
-		private void EndSession()
+		private void EndSession(SessionEndReason reason)
 		{
 			CurrentSession = null;
 			LoggedInStatusChanged?.Invoke(IsLoggedIn);
+			_messenger.Send(new SessionEndedMessage(reason));
 		}
 	}
 }
