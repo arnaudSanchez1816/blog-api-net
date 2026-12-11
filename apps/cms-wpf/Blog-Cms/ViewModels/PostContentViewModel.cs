@@ -14,7 +14,6 @@
 	{
 		private readonly IBlogApiClient _apiClient;
 		private readonly INavigationService _navigationService;
-		private readonly UserSession _userSession;
 		private readonly ILogger<PostContentViewModel> _logger;
 
 		[ObservableProperty]
@@ -50,11 +49,10 @@
 		public partial PostContentState State { get; private set; }
 
 		public PostContentViewModel(INavigationService navigationService, IBlogApiClient apiClient, string postSlug,
-			ILogger<PostContentViewModel> logger, UserSession userSession)
+			ILogger<PostContentViewModel> logger)
 		{
 			_apiClient = apiClient;
 			_logger = logger;
-			_userSession = userSession;
 			_navigationService = navigationService;
 			LoadPostDetailsCommand.Execute(postSlug);
 		}
@@ -64,7 +62,7 @@
 		{
 			State = PostContentState.Loading;
 			ErrorMessage = null;
-			ApiResult<PostResponse> result = await _apiClient.GetPostAsync(slug, _userSession.AccessToken);
+			ApiResult<PostResponse> result = await _apiClient.GetPostAsync(slug);
 			if (result.IsSuccess == false)
 			{
 				State = PostContentState.Error;

@@ -14,11 +14,10 @@
 			get => "My Posts";
 		}
 
-		public MyPostsListingViewModel(IBlogApiClient apiClient, UserSession userSession,
+		public MyPostsListingViewModel(IBlogApiClient apiClient,
 			IPostListViewModelFactory postListFactory)
 		{
-			Posts = postListFactory.Create((filter, pagination, ct) =>
-				apiClient.GetOwnedPostsAsync(userSession.AccessToken, filter, pagination, ct));
+			Posts = postListFactory.Create(apiClient.GetOwnedPostsAsync);
 		}
 
 		public override void OnNavigatedTo()

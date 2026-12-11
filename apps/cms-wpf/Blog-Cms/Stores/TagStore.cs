@@ -12,7 +12,6 @@
 	public class TagStore : ITagStore
 	{
 		private readonly IBlogApiClient _apiClient;
-		private readonly UserSession _userSession;
 		private readonly ILogger<TagStore> _logger;
 		private readonly IMessenger _messenger;
 
@@ -23,12 +22,11 @@
 		public bool IsLoaded { get; private set; }
 
 		public TagStore(IBlogApiClient apiClient, ILogger<TagStore> logger,
-			IMessenger messenger, UserSession userSession)
+			IMessenger messenger)
 		{
 			_apiClient = apiClient;
 			_logger = logger;
 			_messenger = messenger;
-			_userSession = userSession;
 
 			_tags = [];
 			Tags = new ReadOnlyObservableCollection<TagResponse>(_tags);
@@ -54,7 +52,7 @@
 		public async Task<TagResponse> CreateAsync(CreateTagRequest createTagRequest, CancellationToken ct = default)
 		{
 			TagResponse tagResponse =
-				await _apiClient.CreateTagAsync(_userSession.AccessToken, createTagRequest, ct);
+				await _apiClient.CreateTagAsync(createTagRequest, ct);
 			_tags ??= [];
 			_tags.Add(tagResponse);
 			_messenger.Send(new TagCreatedMessage(tagResponse));
@@ -65,7 +63,7 @@
 			CancellationToken ct = default)
 		{
 			TagResponse tagResponse =
-				await _apiClient.UpdateTagAsync(_userSession.AccessToken, tagSlug, updateTagRequest, ct);
+				await _apiClient.UpdateTagAsync(tagSlug, updateTagRequest, ct);
 			ReplaceOrAddTag(tagResponse);
 			_messenger.Send(new TagUpdatedMessage(tagResponse));
 
@@ -74,7 +72,7 @@
 
 		public async Task DeleteAsync(string slug, CancellationToken ct = default)
 		{
-			await _apiClient.DeleteTagAsync(_userSession.AccessToken, slug, ct);
+			await _apiClient.DeleteTagAsync(slug, ct);
 			for (int i = _tags.Count - 1; i >= 0; i--)
 			{
 				TagResponse tag = _tags[i];

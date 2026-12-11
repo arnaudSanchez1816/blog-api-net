@@ -8,18 +8,22 @@
 	using BlogApi.Contracts.V1.Requests.Queries;
 	using BlogApi.Contracts.V1.Responses;
 	using BlogApi.Extensions;
+	using Services.AuthService;
 
 	public class BlogApiClient : ApiClientBase, IBlogApiClient
 	{
-		public BlogApiClient(HttpClient httpClient) : base(httpClient)
+		private readonly UserSession _userSession;
+
+		public BlogApiClient(HttpClient httpClient, UserSession userSession) : base(httpClient)
 		{
+			_userSession = userSession;
 		}
 
-		public async Task<ApiResult<PostResponse>> GetPostAsync(string slug, string accessToken,
+		public async Task<ApiResult<PostResponse>> GetPostAsync(string slug,
 			CancellationToken ct = default)
 		{
 			HttpRequestMessage requestMessage =
-				CreateRequestMessage(HttpMethod.Get, $"api/v1/posts/{slug}", accessToken);
+				CreateRequestMessage(HttpMethod.Get, $"api/v1/posts/{slug}", _userSession.AccessToken);
 			return await SendAsync<PostResponse>(requestMessage, ct);
 		}
 
@@ -28,17 +32,8 @@
 			CancellationToken ct = default)
 		{
 			string url = PreparePostsFetchingUrl("api/v1/posts", filterQuery, paginationQuery);
-			GetPostsResponse? getPostsResponse =
-				await HttpClient.GetFromJsonAsync<GetPostsResponse>(url, ct);
-			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the API.");
-		}
-
-		public async Task<GetPostsResponse> GetPostsAsync(string accessToken, GetPostsFilterQuery? filterQuery = null,
-			PaginationQuery? paginationQuery = null,
-			CancellationToken ct = default)
-		{
-			string url = PreparePostsFetchingUrl("api/v1/posts", filterQuery, paginationQuery);
-			HttpResponseMessage responseMessage = await HttpClient.GetWithBearerAsync(url, accessToken, ct);
+			HttpResponseMessage responseMessage =
+				await HttpClient.GetWithBearerAsync(url, _userSession.AccessToken, ct);
 			if (!responseMessage.IsSuccessStatusCode)
 			{
 				throw new Exception("Failed to get posts");
@@ -48,22 +43,25 @@
 			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the API.");
 		}
 
-		public async Task<GetPostsResponse> GetOwnedPostsAsync(string accessToken,
-			GetPostsFilterQuery? filterQuery = null,
+		public async Task<GetPostsResponse> GetOwnedPostsAsync(GetPostsFilterQuery? filterQuery = null,
 			PaginationQuery? paginationQuery = null, CancellationToken ct = default)
 		{
 			string url = PreparePostsFetchingUrl("api/v1/users/me/posts", filterQuery, paginationQuery);
 
-			HttpResponseMessage responseMessage = await HttpClient.GetWithBearerAsync(url, accessToken, ct);
+			HttpResponseMessage responseMessage =
+				await HttpClient.GetWithBearerAsync(url, _userSession.AccessToken, ct);
 			GetPostsResponse? getPostsResponse = await responseMessage.Content.ReadFromJsonAsync<GetPostsResponse>(ct);
 			return getPostsResponse ?? throw new InvalidOperationException("Empty response from the api.");
 		}
 
-		public async Task<TagResponse> CreateTagAsync(string accessToken, CreateTagRequest createTagRequest,
+		public async Task<TagResponse> CreateTagAsync(CreateTagRequest createTagRequest,
 			CancellationToken ct = default)
 		{
 			HttpResponseMessage responseMessage =
-				await HttpClient.PostWithBearerAsJsonAsync("api/v1/tags", createTagRequest, accessToken, ct);
+				await HttpClient.PostWithBearerAsJsonAsync("api/v1/tags",
+					createTagRequest,
+					_userSession.AccessToken,
+					ct);
 			if (!responseMessage.IsSuccessStatusCode)
 			{
 				throw new Exception($"Failed to create tag: {responseMessage}");
@@ -73,11 +71,14 @@
 			return tagResponse ?? throw new InvalidOperationException("Empty response from the api");
 		}
 
-		public async Task<TagResponse> UpdateTagAsync(string accessToken, string tagSlug,
+		public async Task<TagResponse> UpdateTagAsync(string tagSlug,
 			UpdateTagRequest updateTagRequest, CancellationToken ct = default)
 		{
 			HttpResponseMessage responseMessage =
-				await HttpClient.PutWithBearerAsJsonAsync($"api/v1/tags/{tagSlug}", updateTagRequest, accessToken, ct);
+				await HttpClient.PutWithBearerAsJsonAsync($"api/v1/tags/{tagSlug}",
+					updateTagRequest,
+					_userSession.AccessToken,
+					ct);
 			if (!responseMessage.IsSuccessStatusCode)
 			{
 				throw new Exception($"Failed to update tag: {responseMessage}");
@@ -87,10 +88,10 @@
 			return tagResponse ?? throw new InvalidOperationException("Empty response from the api.");
 		}
 
-		public async Task DeleteTagAsync(string accessToken, string tagSlug, CancellationToken ct = default)
+		public async Task DeleteTagAsync(string tagSlug, CancellationToken ct = default)
 		{
 			HttpResponseMessage responseMessage =
-				await HttpClient.DeleteWithBearerAsync($"api/v1/tags/{tagSlug}", accessToken, ct);
+				await HttpClient.DeleteWithBearerAsync($"api/v1/tags/{tagSlug}", _userSession.AccessToken, ct);
 			if (!responseMessage.IsSuccessStatusCode)
 			{
 				throw new Exception($"Failed to delete tag: {responseMessage}");
