@@ -11,28 +11,20 @@
 	public partial class LoginViewModel : ViewModelBase, IPageViewModel
 	{
 		private readonly IAuthService _authService;
-		private readonly ILogger<LoginViewModel> _logger;
 
 		[ObservableProperty]
 		public partial string? Email { get; set; }
 
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasErrorMessage))]
 		public partial string? ErrorMessage { get; private set; }
-
-		public bool HasErrorMessage
-		{
-			get => string.IsNullOrEmpty(ErrorMessage) == false;
-		}
-
+		
 		public string Title
 		{
 			get => "Login";
 		}
 
-		public LoginViewModel(ILogger<LoginViewModel> logger, IAuthService authService)
+		public LoginViewModel(IAuthService authService)
 		{
-			_logger = logger;
 			_authService = authService;
 		}
 

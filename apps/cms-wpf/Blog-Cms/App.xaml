@@ -27,7 +27,13 @@
                 <Setter Property="Color" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
             <Style TargetType="TextBlock" x:Key="ErrorMessage">
+                <Setter Property="Visibility" Value="Visible" />
                 <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

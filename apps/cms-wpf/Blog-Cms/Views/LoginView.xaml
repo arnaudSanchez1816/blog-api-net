@@ -34,17 +34,6 @@
                    Appearance="Primary"
                    Command="{Binding LoginCommand}"
                    CommandParameter="{Binding ElementName=PasswordBoxPassword}" />
-        <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Visibility" Value="Hidden" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasErrorMessage}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorMessage}" />
     </Grid>
 </UserControl>
