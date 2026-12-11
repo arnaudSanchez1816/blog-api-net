@@ -7,9 +7,11 @@
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Controls.StateContentPresenter;
+	using Http;
 	using Services.Navigation;
 
-	public delegate Task<GetPostsResponse> FetchPostsDelegate(GetPostsFilterQuery filter, PaginationQuery pagination,
+	public delegate Task<ApiResult<GetPostsResponse>> FetchPostsDelegate(GetPostsFilterQuery filter,
+		PaginationQuery pagination,
 		CancellationToken ct);
 
 	public sealed record PostListOptions
@@ -46,31 +48,31 @@
 		{
 			ErrorMessage = null;
 			State = LoadState.Loading;
-			try
-			{
-				GetPostsResponse getPostsResponse = await _fetchPosts(new GetPostsFilterQuery
-					{
-						SortBy = _options.SortBy,
-						IncludeUnpublished = _options.ShowUnpublished
-					},
-					new PaginationQuery
-					{
-						PageSize = _options.PageSize
-					},
-					ct);
-				Posts.Clear();
-				foreach (PostSummaryResponse post in getPostsResponse.Posts)
+			ApiResult<GetPostsResponse> getPostsResponse = await _fetchPosts(new GetPostsFilterQuery
 				{
-					Posts.Add(post);
-				}
+					SortBy = _options.SortBy,
+					IncludeUnpublished = _options.ShowUnpublished
+				},
+				new PaginationQuery
+				{
+					PageSize = _options.PageSize
+				},
+				ct);
 
-				State = Posts.Count > 0 ? LoadState.Loaded : LoadState.Empty;
-			}
-			catch (Exception)
+			if (getPostsResponse.IsSuccess == false)
 			{
 				State = LoadState.Error;
-				ErrorMessage = "Failed to load posts";
+				ErrorMessage = getPostsResponse.Error.Message;
+				return;
 			}
+
+			Posts.Clear();
+			foreach (PostSummaryResponse post in getPostsResponse.Value.Posts)
+			{
+				Posts.Add(post);
+			}
+
+			State = Posts.Count > 0 ? LoadState.Loaded : LoadState.Empty;
 		}
 
 		[RelayCommand]

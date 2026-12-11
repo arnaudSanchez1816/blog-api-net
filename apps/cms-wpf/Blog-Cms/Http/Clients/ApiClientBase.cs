@@ -5,19 +5,22 @@
 	using System.Net.Http.Headers;
 	using System.Net.Http.Json;
 	using System.Text.Json;
+	using Microsoft.Extensions.Logging;
 
-	public abstract class ApiClientBase
+	public abstract partial class ApiClientBase
 	{
 		private readonly HttpClient _httpClient;
+		private readonly ILogger<ApiClientBase> _logger;
 
 		protected HttpClient HttpClient
 		{
 			get => _httpClient;
 		}
 
-		protected ApiClientBase(HttpClient httpClient)
+		protected ApiClientBase(HttpClient httpClient, ILogger<ApiClientBase> logger)
 		{
 			_httpClient = httpClient;
+			_logger = logger;
 		}
 
 		protected static HttpRequestMessage CreateRequestMessage(HttpMethod method, [StringSyntax("Uri")] string uri,
@@ -46,6 +49,7 @@
 			}
 			catch (HttpRequestException e)
 			{
+				_logger.LogError(e, "Network error when sending request: {uri}", request.RequestUri);
 				return new ApiError
 				{
 					Kind = ApiErrorKind.Network,
@@ -55,6 +59,7 @@
 			catch (TaskCanceledException) when (ct.IsCancellationRequested == false)
 			{
 				// Timeout
+				LogTimeoutWhenSendingRequestUri(request.RequestUri);
 				return new ApiError
 				{
 					Kind = ApiErrorKind.Timeout
@@ -147,5 +152,8 @@
 				RetryAfter = response.Headers.RetryAfter?.Delta
 			};
 		}
+
+		[LoggerMessage(LogLevel.Debug, "Timeout when sending request: {uri}")]
+		partial void LogTimeoutWhenSendingRequestUri(Uri? uri);
 	}
 }

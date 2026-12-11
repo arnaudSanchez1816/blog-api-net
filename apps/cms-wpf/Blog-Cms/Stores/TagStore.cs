@@ -4,10 +4,10 @@
 	using BlogApi.Contracts.V1.Requests;
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.Messaging;
+	using Http;
 	using Http.Clients;
 	using Messages;
 	using Microsoft.Extensions.Logging;
-	using Services.AuthService;
 
 	public class TagStore : ITagStore
 	{
@@ -32,56 +32,80 @@
 			Tags = new ReadOnlyObservableCollection<TagResponse>(_tags);
 		}
 
-		public async Task LoadAsync(bool forceRefresh = false, CancellationToken ct = default)
+		public async Task<ApiResult> LoadAsync(bool forceRefresh = false, CancellationToken ct = default)
 		{
 			if (IsLoaded && !forceRefresh)
 			{
-				return;
+				return ApiResult.Success();
 			}
 
-			GetTagsResponse tagsResponse = await _apiClient.GetTagsAsync(ct);
+			ApiResult<GetTagsResponse> tagsResponse = await _apiClient.GetTagsAsync(ct);
+			if (tagsResponse.IsSuccess == false)
+			{
+				return tagsResponse.Error;
+			}
+
 			_tags.Clear();
-			foreach (TagResponse t in tagsResponse.Tags)
+			foreach (TagResponse t in tagsResponse.Value.Tags)
 			{
 				_tags.Add(t);
 			}
 
 			IsLoaded = true;
+			return tagsResponse;
 		}
 
-		public async Task<TagResponse> CreateAsync(CreateTagRequest createTagRequest, CancellationToken ct = default)
-		{
-			TagResponse tagResponse =
-				await _apiClient.CreateTagAsync(createTagRequest, ct);
-			_tags ??= [];
-			_tags.Add(tagResponse);
-			_messenger.Send(new TagCreatedMessage(tagResponse));
-			return tagResponse;
-		}
-
-		public async Task<TagResponse> UpdateAsync(string tagSlug, UpdateTagRequest updateTagRequest,
+		public async Task<ApiResult<TagResponse>> CreateAsync(CreateTagRequest createTagRequest,
 			CancellationToken ct = default)
 		{
-			TagResponse tagResponse =
+			ApiResult<TagResponse> tagResponse =
+				await _apiClient.CreateTagAsync(createTagRequest, ct);
+			if (tagResponse.IsSuccess == false)
+			{
+				return tagResponse;
+			}
+
+			_tags ??= [];
+			_tags.Add(tagResponse.Value);
+			_messenger.Send(new TagCreatedMessage(tagResponse.Value));
+			return tagResponse;
+		}
+
+		public async Task<ApiResult<TagResponse>> UpdateAsync(string tagSlug, UpdateTagRequest updateTagRequest,
+			CancellationToken ct = default)
+		{
+			ApiResult<TagResponse> tagResponse =
 				await _apiClient.UpdateTagAsync(tagSlug, updateTagRequest, ct);
-			ReplaceOrAddTag(tagResponse);
-			_messenger.Send(new TagUpdatedMessage(tagResponse));
+			if (tagResponse.IsSuccess == false)
+			{
+				return tagResponse;
+			}
+
+			ReplaceOrAddTag(tagResponse.Value);
+			_messenger.Send(new TagUpdatedMessage(tagResponse.Value));
 
 			return tagResponse;
 		}
 
-		public async Task DeleteAsync(string slug, CancellationToken ct = default)
+		public async Task<ApiResult> DeleteAsync(string slug, CancellationToken ct = default)
 		{
-			await _apiClient.DeleteTagAsync(slug, ct);
+			ApiResult result = await _apiClient.DeleteTagAsync(slug, ct);
+			if (result.IsSuccess == false)
+			{
+				return result;
+			}
+
 			for (int i = _tags.Count - 1; i >= 0; i--)
 			{
 				TagResponse tag = _tags[i];
 				if (tag.Slug == slug)
 				{
 					_tags.RemoveAt(i);
-					return;
+					break;
 				}
 			}
+
+			return result;
 		}
 
 		private void ReplaceOrAddTag(TagResponse tag)

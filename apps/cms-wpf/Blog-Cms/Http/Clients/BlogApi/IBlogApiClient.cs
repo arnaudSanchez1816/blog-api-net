@@ -8,20 +8,20 @@
 	{
 		public Task<ApiResult<PostResponse>> GetPostAsync(string slug, CancellationToken ct = default);
 
-		public Task<GetPostsResponse> GetPostsAsync(GetPostsFilterQuery? filterQuery = null,
+		public Task<ApiResult<GetPostsResponse>> GetPostsAsync(GetPostsFilterQuery? filterQuery = null,
 			PaginationQuery? paginationQuery = null, CancellationToken ct = default);
 
-		public Task<GetPostsResponse> GetOwnedPostsAsync(GetPostsFilterQuery? filterQuery = null,
+		public Task<ApiResult<GetPostsResponse>> GetOwnedPostsAsync(GetPostsFilterQuery? filterQuery = null,
 			PaginationQuery? paginationQuery = null, CancellationToken ct = default);
 
-		public Task<TagResponse> CreateTagAsync(CreateTagRequest createTagRequest,
+		public Task<ApiResult<TagResponse>> CreateTagAsync(CreateTagRequest createTagRequest,
 			CancellationToken ct = default);
 
-		public Task<TagResponse> UpdateTagAsync(string tagSlug, UpdateTagRequest updateTagRequest,
+		public Task<ApiResult<TagResponse>> UpdateTagAsync(string tagSlug, UpdateTagRequest updateTagRequest,
 			CancellationToken ct = default);
 
-		public Task DeleteTagAsync(string tagSlug, CancellationToken ct = default);
+		public Task<ApiResult> DeleteTagAsync(string tagSlug, CancellationToken ct = default);
 
-		public Task<GetTagsResponse> GetTagsAsync(CancellationToken ct = default);
+		public Task<ApiResult<GetTagsResponse>> GetTagsAsync(CancellationToken ct = default);
 	}
 }

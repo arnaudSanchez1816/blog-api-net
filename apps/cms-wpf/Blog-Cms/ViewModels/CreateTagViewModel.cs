@@ -4,6 +4,7 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using Http;
 	using Microsoft.Extensions.Logging;
 	using Services.Navigation;
 	using Stores;
@@ -49,28 +50,26 @@
 		private async Task CreateNewTag(CancellationToken ct)
 		{
 			ErrorMessage = null;
-			try
+			if (SlugValidationUtils.IsValidSlug(TagSlug) == false)
 			{
-				if (SlugValidationUtils.IsValidSlug(TagSlug) == false)
-				{
-					ErrorMessage =
-						"Tag slug must be 30 characters or less and includes only alphanumeric and \'-\' characters";
-					return;
-				}
+				ErrorMessage =
+					"Tag slug must be 30 characters or less and includes only alphanumeric and \'-\' characters";
+				return;
+			}
 
-				CreateTagRequest createTagRequest = new CreateTagRequest
-				{
-					Name = TagName,
-					Slug = TagSlug
-				};
-				TagResponse tagResponse = await _tagStore.CreateAsync(createTagRequest, ct);
-				_navigationService.GoBack();
-			}
-			catch (Exception e)
+			CreateTagRequest createTagRequest = new CreateTagRequest
 			{
-				_logger.LogError(e, "Failed to create new tag.");
-				ErrorMessage = $"Failed to create new tag: {e.Message}";
+				Name = TagName,
+				Slug = TagSlug
+			};
+			ApiResult<TagResponse> tagResponse = await _tagStore.CreateAsync(createTagRequest, ct);
+			if (tagResponse.IsSuccess == false)
+			{
+				ErrorMessage = $"Failed to create new tag: {tagResponse.Error.Message}";
+				return;
 			}
+
+			_navigationService.GoBack();
 		}
 
 		private bool CanExecuteCreateNewTag()

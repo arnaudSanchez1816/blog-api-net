@@ -2,11 +2,12 @@
 {
 	using System.Net.Http;
 	using BlogApi.Contracts.V1.Responses;
+	using Microsoft.Extensions.Logging;
 	using Models;
 
 	public class AuthApiClient : ApiClientBase, IAuthApiClient
 	{
-		public AuthApiClient(HttpClient httpClient) : base(httpClient)
+		public AuthApiClient(HttpClient httpClient, ILogger<AuthApiClient> logger) : base(httpClient, logger)
 		{
 		}
 
