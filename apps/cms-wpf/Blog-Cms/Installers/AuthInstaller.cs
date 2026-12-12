@@ -2,6 +2,7 @@
 {
 	using Microsoft.Extensions.DependencyInjection;
 	using Services.AuthService;
+	using Stores.RefreshToken;
 
 	public static class AuthInstaller
 	{
@@ -14,6 +15,7 @@
 				return currentSession ??
 						throw new InvalidOperationException("UserSession requested while no user is logged in.");
 			});
+			services.AddSingleton<IRefreshTokenStore, RefreshTokenStore>();
 			return services;
 		}
 	}
