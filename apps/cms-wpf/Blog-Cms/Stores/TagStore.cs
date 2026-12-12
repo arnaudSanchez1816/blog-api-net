@@ -66,7 +66,6 @@
 				return tagResponse;
 			}
 
-			_tags ??= [];
 			_tags.Add(tagResponse.Value);
 			_messenger.Send(new TagCreatedMessage(tagResponse.Value));
 			return tagResponse;
@@ -111,8 +110,6 @@
 
 		private void ReplaceOrAddTag(TagResponse tag)
 		{
-			_tags ??= [];
-
 			int index = -1;
 			for (int i = 0; i < _tags.Count; i++)
 			{

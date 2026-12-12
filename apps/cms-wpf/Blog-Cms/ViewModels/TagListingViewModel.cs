@@ -10,6 +10,7 @@
 	using Controls.StateContentPresenter;
 	using Dialogs;
 	using Extensions;
+	using Http;
 	using Messages;
 	using Messages.Messengers;
 	using Microsoft.Extensions.Logging;
@@ -81,17 +82,16 @@
 		{
 			State = LoadState.Loading;
 			ErrorMessage = null;
-			try
-			{
-				await _tagStore.LoadAsync(forceRefresh, ct);
-				State = Tags.Count > 0 ? LoadState.Loaded : LoadState.Empty;
-			}
-			catch (Exception e)
+			ApiResult result = await _tagStore.LoadAsync(forceRefresh, ct);
+			if (result.IsSuccess == false)
 			{
 				State = LoadState.Error;
-				ErrorMessage = $"Failed to load tags: {e.Message}";
-				_logger.LogError(e, "Failed to load tags.");
+				ErrorMessage = "Failed to load tags.";
+				_logger.LogError("Failed to load tags: {e}", result.Error);
+				return;
 			}
+
+			State = Tags.Count > 0 ? LoadState.Loaded : LoadState.Empty;
 		}
 
 		[RelayCommand]
