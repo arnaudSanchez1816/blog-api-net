@@ -1,7 +1,9 @@
 namespace BlogCms
 {
+	using System.Diagnostics;
 	using System.Windows;
 	using System.Windows.Threading;
+	using Debug;
 	using Factories;
 	using Installers;
 	using Messages.Messengers;
@@ -21,7 +23,10 @@ namespace BlogCms
 
 		public App()
 		{
-			HostApplicationBuilder builder = Host.CreateApplicationBuilder();
+			HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings()
+			{
+				EnvironmentName = Environments.Development
+			});
 
 			builder.Services.InstallBlogApiClient();
 			builder.Services.InstallNavigation();
@@ -63,6 +68,12 @@ namespace BlogCms
 			base.OnStartup(e);
 			ViewRegistry.RegisterViews(Resources, typeof(App).Assembly);
 			await _host.StartAsync();
+
+			// Print binding errors to the log
+			PresentationTraceSources.Refresh();
+			PresentationTraceSources.DataBindingSource.Listeners.Add(
+				new BindingErrorTraceListener(_host.Services.GetRequiredService<ILogger<BindingErrorTraceListener>>()));
+			PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
 
 			MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
 			mainWindow.Show();
