@@ -4,6 +4,7 @@ namespace BlogCms.ViewModels
 	using Factory;
 	using Microsoft.Extensions.DependencyInjection;
 	using Services.AuthService;
+	using Services.NotificationService;
 
 	public partial class MainWindowViewModel : ViewModelBase
 	{
@@ -20,15 +21,56 @@ namespace BlogCms.ViewModels
 		{
 			_authService = authService;
 			_scopeFactory = scopeFactory;
-			_authService.LoggedInStatusChanged += OnLoggedInStatusChanged;
-			OnLoggedInStatusChanged(_authService.IsLoggedIn);
+			LoggedInStatusViewModel = new StartupViewModel();
 		}
 
-		private void OnLoggedInStatusChanged(bool isLoggedIn)
+		public async Task InitializeAsync()
 		{
-			if (isLoggedIn)
+			SessionRestoreResult restoreResult = await _authService.TryRestoreSessionAsync();
+			if (restoreResult == SessionRestoreResult.Restored)
 			{
 				ChangeScope<LoggedInShellViewModel>();
+			}
+			else
+			{
+				LoginViewModel.LoginReason? loginReason = restoreResult switch
+				{
+					SessionRestoreResult.Expired => LoginViewModel.LoginReason.SessionExpired,
+					SessionRestoreResult.Failed => LoginViewModel.LoginReason.SessionRestoreFailed,
+					SessionRestoreResult.NoSession => LoginViewModel.LoginReason.NoSession,
+					_ => null
+				};
+				if (loginReason != null)
+				{
+					ChangeScope<LoginViewModel>(loginReason);
+				}
+				else
+				{
+					ChangeScope<LoginViewModel>();
+				}
+			}
+
+			_authService.SessionStarted += OnSessionStarted;
+			_authService.SessionEnded += OnSessionEnded;
+		}
+
+		private void OnSessionStarted(UserSession session)
+		{
+			ChangeScope<LoggedInShellViewModel>();
+		}
+		
+		private void OnSessionEnded(SessionEndReason reason)
+		{
+			LoginViewModel.LoginReason? loginReason = reason switch
+			{
+				SessionEndReason.Logout => LoginViewModel.LoginReason.Logout,
+				SessionEndReason.Expired => LoginViewModel.LoginReason.SessionExpired,
+				_ => null
+			};
+			
+			if (loginReason != null)
+			{
+				ChangeScope<LoginViewModel>(loginReason);
 			}
 			else
 			{
@@ -36,23 +78,24 @@ namespace BlogCms.ViewModels
 			}
 		}
 
-		private void ChangeScope<TViewModel>() where TViewModel : ViewModelBase
+		private void ChangeScope<TViewModel>(params object[] args) where TViewModel : ViewModelBase
 		{
 			IServiceScope newScope = _scopeFactory.CreateScope();
 			IViewModelFactory viewModelFactory = newScope.ServiceProvider.GetRequiredService<IViewModelFactory>();
 
-			TViewModel newRoot = viewModelFactory.Create<TViewModel>();
+			TViewModel newRoot = viewModelFactory.Create<TViewModel>(args);
 			ViewModelBase? previousRoot = LoggedInStatusViewModel;
 			LoggedInStatusViewModel = newRoot;
 			previousRoot?.Dispose();
-			
+
 			_currentScope?.Dispose();
 			_currentScope = newScope;
 		}
 
 		public override void Dispose()
 		{
-			_authService.LoggedInStatusChanged -= OnLoggedInStatusChanged;
+			_authService.SessionEnded -= OnSessionEnded;
+			_authService.SessionStarted -= OnSessionStarted;
 			_currentScope?.Dispose();
 			base.Dispose();
 		}

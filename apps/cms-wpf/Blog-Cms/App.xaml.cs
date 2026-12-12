@@ -65,7 +65,9 @@ namespace BlogCms
 			ViewRegistry.RegisterViews(Resources, typeof(App).Assembly);
 			await _host.StartAsync();
 
-			_host.Services.GetRequiredService<MainWindow>().Show();
+			MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
+			mainWindow.Show();
+			await mainWindow.ViewModel!.InitializeAsync();
 		}
 
 		protected override async void OnExit(ExitEventArgs e)

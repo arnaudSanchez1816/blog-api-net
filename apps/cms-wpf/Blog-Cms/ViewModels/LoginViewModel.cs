@@ -5,26 +5,34 @@
 	using Http;
 	using Services.AuthService;
 	using Services.Navigation;
+	using Services.NotificationService;
 	using Wpf.Ui.Controls;
 
 	public partial class LoginViewModel : ViewModelBase, IPageViewModel
 	{
 		private readonly IAuthService _authService;
+		private readonly INotificationService _notificationService;
 
 		[ObservableProperty]
 		public partial string? Email { get; set; }
 
 		[ObservableProperty]
 		public partial string? ErrorMessage { get; private set; }
-		
+
 		public string Title
 		{
 			get => "Login";
 		}
 
-		public LoginViewModel(IAuthService authService)
+		public LoginViewModel(IAuthService authService, INotificationService notificationService,
+			LoginReason? loginReason = null)
 		{
 			_authService = authService;
+			_notificationService = notificationService;
+			if (loginReason is { } reason)
+			{
+				NotifySessionEnded(reason);
+			}
 		}
 
 		// PasswordBox is passed as a parameter as reference as one way to get the password value if using built int PasswordBox control in other projects.
@@ -63,6 +71,41 @@
 			{
 				// Operation canceled
 			}
+		}
+
+		private void NotifySessionEnded(LoginReason reason)
+		{
+			switch (reason)
+			{
+				case LoginReason.Logout:
+					_notificationService.ShowSuccess("Logged out",
+						"You have successfully logged out.",
+						TimeSpan.FromSeconds(2));
+					break;
+				case LoginReason.SessionExpired:
+					// _notificationService.ShowWarning("Session expired",
+					// 	"Your session has expired, please login again.",
+					// 	TimeSpan.FromSeconds(5));
+					ErrorMessage = "Your session has expired, please log in again.";
+					break;
+				case LoginReason.SessionRestoreFailed:
+					// _notificationService.ShowWarning("Authentication error",
+					// 	"Failed to restore session, please log in again.",
+					// 	TimeSpan.FromSeconds(5));
+					ErrorMessage = "Failed to restore session, please log in again.";
+					break;
+				default:
+					ErrorMessage = null;
+					break;
+			}
+		}
+
+		public enum LoginReason
+		{
+			NoSession,
+			Logout,
+			SessionExpired,
+			SessionRestoreFailed
 		}
 	}
 }

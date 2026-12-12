@@ -4,8 +4,13 @@ namespace BlogCms.Views
 	using ViewModels;
 	using Wpf.Ui;
 
-	public partial class MainWindow : Window
+	public partial class MainWindow : Window, IView<MainWindowViewModel>
 	{
+		public MainWindowViewModel? ViewModel
+		{
+			get => DataContext as MainWindowViewModel;
+		}
+		
 		public MainWindow(MainWindowViewModel viewModel, IContentDialogService contentDialogService,
 			ISnackbarService snackbarService)
 		{
