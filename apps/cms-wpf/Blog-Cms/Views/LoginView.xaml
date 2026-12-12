@@ -9,12 +9,12 @@
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:LoginViewModel}">
     <Grid Focusable="False">
-        <Grid.InputBindings>
-            <!-- Could also set IsDefault=true on the login button -->
-            <KeyBinding Key="Enter"
-                        Command="{Binding LoginCommand}"
-                        CommandParameter="{Binding ElementName=PasswordBoxPassword}" />
-        </Grid.InputBindings>
+        <!-- <Grid.InputBindings> -->
+        <!--     ~1~ Could also set IsDefault=true on the login button @1@ -->
+        <!--     <KeyBinding Key="Enter" -->
+        <!--                 Command="{Binding LoginCommand}" -->
+        <!--                 CommandParameter="{Binding ElementName=PasswordBoxPassword}" /> -->
+        <!-- </Grid.InputBindings> -->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -32,6 +32,7 @@
         <ui:Button Grid.Row="2"
                    Content="_Login"
                    Appearance="Primary"
+                   IsDefault="True"
                    Command="{Binding LoginCommand}"
                    CommandParameter="{Binding ElementName=PasswordBoxPassword}" />
         <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorMessage}" />
