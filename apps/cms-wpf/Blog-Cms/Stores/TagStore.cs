@@ -7,13 +7,14 @@
 	using Http;
 	using Http.Clients;
 	using Messages;
+	using Messages.Messengers;
 	using Microsoft.Extensions.Logging;
 
 	public class TagStore : ITagStore
 	{
 		private readonly IBlogApiClient _apiClient;
 		private readonly ILogger<TagStore> _logger;
-		private readonly IMessenger _messenger;
+		private readonly IUserSessionMessenger _messenger;
 
 		private ObservableCollection<TagResponse> _tags;
 
@@ -22,7 +23,7 @@
 		public bool IsLoaded { get; private set; }
 
 		public TagStore(IBlogApiClient apiClient, ILogger<TagStore> logger,
-			IMessenger messenger)
+			IUserSessionMessenger messenger)
 		{
 			_apiClient = apiClient;
 			_logger = logger;

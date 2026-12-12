@@ -2,9 +2,9 @@ namespace BlogCms
 {
 	using System.Windows;
 	using System.Windows.Threading;
-	using CommunityToolkit.Mvvm.Messaging;
 	using Factories;
 	using Installers;
+	using Messages.Messengers;
 	using Microsoft.Extensions.DependencyInjection;
 	using Microsoft.Extensions.Hosting;
 	using Microsoft.Extensions.Logging;
@@ -34,8 +34,7 @@ namespace BlogCms
 			// Scoped to logged-in user scope
 			builder.Services.AddScoped<ITagStore, TagStore>();
 			builder.Services.AddScoped<IViewModelFactory, ViewModelFactory>();
-			// To send message between stores/view models without references/events.
-			builder.Services.AddScoped<IMessenger, WeakReferenceMessenger>();
+			builder.Services.AddScoped<IUserSessionMessenger, UserSessionMessenger>();
 			// Scoped since PostListViewModelFactory has scoped dependency
 			builder.Services.AddScoped<IPostListViewModelFactory, PostListViewModelFactory>();
 

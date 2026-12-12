@@ -11,6 +11,7 @@
 	using Dialogs;
 	using Extensions;
 	using Messages;
+	using Messages.Messengers;
 	using Microsoft.Extensions.Logging;
 	using Services.DialogService;
 	using Services.Navigation;
@@ -20,7 +21,7 @@
 	{
 		private readonly IDialogService _dialogService;
 		private readonly ILogger<TagListingViewModel> _logger;
-		private readonly IMessenger _messenger;
+		private readonly IUserSessionMessenger _messenger;
 		private readonly INavigationService _navigationService;
 		private readonly ITagStore _tagStore;
 
@@ -41,7 +42,7 @@
 		public partial string? ErrorMessage { get; private set; }
 
 		public TagListingViewModel(INavigationService navigationService, ILogger<TagListingViewModel> logger,
-			ITagStore tagStore, IMessenger messenger, IDialogService dialogService)
+			ITagStore tagStore, IUserSessionMessenger messenger, IDialogService dialogService)
 		{
 			_navigationService = navigationService;
 			_logger = logger;
