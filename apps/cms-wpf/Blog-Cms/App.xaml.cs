@@ -3,7 +3,7 @@ namespace BlogCms
 	using System.Diagnostics;
 	using System.Windows;
 	using System.Windows.Threading;
-	using Debug;
+	using Diagnostics;
 	using Factories;
 	using Installers;
 	using Messages.Messengers;

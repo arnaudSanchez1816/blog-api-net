@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Debug
+﻿namespace BlogCms.Diagnostics
 {
 	using System.Diagnostics;
 	using System.Text;
