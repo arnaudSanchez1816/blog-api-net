@@ -34,7 +34,7 @@ namespace BlogCms
 			builder.Services.AddSingleton<MainWindowViewModel>();
 
 			// Scoped to logged-in user scope
-			builder.Services.AddScoped<ITagStore, TagStore>();
+			builder.Services.InstallStores();
 			builder.Services.AddScoped<IViewModelFactory, ViewModelFactory>();
 			builder.Services.AddScoped<IUserSessionMessenger, UserSessionMessenger>();
 			// Scoped since PostListViewModelFactory has scoped dependency

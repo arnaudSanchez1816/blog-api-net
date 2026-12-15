@@ -6,8 +6,11 @@
 	using BlogApi.Contracts.V1.Responses;
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
+	using CommunityToolkit.Mvvm.Messaging;
 	using Controls.StateContentPresenter;
 	using Http;
+	using Messages.Messengers;
+	using Messages.Posts;
 	using Services.Navigation;
 
 	public delegate Task<ApiResult<GetPostsResponse>> FetchPostsDelegate(GetPostsFilterQuery filter,
@@ -21,11 +24,14 @@
 		public bool ShowUnpublished { get; init; }
 	}
 
-	public partial class PostListViewModel : ViewModelBase
+	public partial class PostListViewModel : ViewModelBase, IRecipient<PostCreatedMessage>,
+		IRecipient<PostUpdatedMessage>, IRecipient<PostDeletedMessage>
 	{
 		private readonly FetchPostsDelegate _fetchPosts;
 		private readonly PostListOptions _options;
 		private readonly INavigationService _navigationService;
+		private readonly IUserSessionMessenger _messenger;
+		private bool _isStale = true;
 
 		[ObservableProperty]
 		public partial LoadState State { get; private set; }
@@ -36,11 +42,30 @@
 		public ObservableCollection<PostSummaryResponse> Posts { get; } = [];
 
 		public PostListViewModel(FetchPostsDelegate fetchPosts, INavigationService navigationService,
-			PostListOptions options)
+			PostListOptions options, IUserSessionMessenger messenger)
 		{
 			_fetchPosts = fetchPosts;
 			_navigationService = navigationService;
 			_options = options;
+			_messenger = messenger;
+			_messenger.RegisterAll(this);
+		}
+
+		public override void Dispose()
+		{
+			_messenger.UnregisterAll(this);
+			base.Dispose();
+		}
+
+		public void LoadPosts()
+		{
+			if (_isStale == false)
+			{
+				return;
+			}
+
+			LoadPostsCommand.Execute(null);
+			_isStale = false;
 		}
 
 		[RelayCommand]
@@ -79,6 +104,41 @@
 		private void OpenPost(PostSummaryResponse post)
 		{
 			_navigationService.NavigateTo<PostContentViewModel>(post.Slug);
+		}
+
+		public void Receive(PostCreatedMessage message)
+		{
+			_isStale = true;
+		}
+
+		public void Receive(PostUpdatedMessage message)
+		{
+			PostResponse updated = message.Post;
+			for (int i = 0; i < Posts.Count; i++)
+			{
+				PostSummaryResponse post = Posts[i];
+				if (post.Id == updated.Id)
+				{
+					Posts[i] = new PostSummaryResponse
+					{
+						Id = updated.Id,
+						Author = updated.Author,
+						CommentsCount = updated.CommentsCount,
+						Description = updated.Description,
+						PublishedAt = updated.PublishedAt,
+						ReadingTime = updated.ReadingTime,
+						Slug = updated.Slug,
+						Tags = updated.Tags,
+						Title = updated.Title
+					};
+					return;
+				}
+			}
+		}
+
+		public void Receive(PostDeletedMessage message)
+		{
+			_isStale = true;
 		}
 	}
 }

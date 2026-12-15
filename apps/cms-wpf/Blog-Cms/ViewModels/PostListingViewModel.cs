@@ -1,8 +1,8 @@
 ﻿namespace BlogCms.ViewModels
 {
 	using Factories;
-	using Http.Clients;
 	using PostList;
+	using Stores.Posts;
 
 	public class PostListingViewModel : NavigationPageViewModel
 	{
@@ -14,14 +14,14 @@
 		}
 
 		public PostListingViewModel(IPostListViewModelFactory postListFactory,
-			IBlogApiClient apiClient)
+			IPostStore postStore)
 		{
-			Posts = postListFactory.Create(apiClient.GetPostsAsync);
+			Posts = postListFactory.Create(postStore.GetPostsAsync);
 		}
 
 		public override void OnNavigatedTo()
 		{
-			Posts.LoadPostsCommand.Execute(null);
+			Posts.LoadPosts();
 		}
 	}
 }

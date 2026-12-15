@@ -6,6 +6,7 @@
 
 	public interface IBlogApiClient
 	{
+ 		
 		public Task<ApiResult<PostResponse>> GetPostAsync(string slug, CancellationToken ct = default);
 
 		public Task<ApiResult<GetPostsResponse>> GetPostsAsync(GetPostsFilterQuery? filterQuery = null,
@@ -13,6 +14,13 @@
 
 		public Task<ApiResult<GetPostsResponse>> GetOwnedPostsAsync(GetPostsFilterQuery? filterQuery = null,
 			PaginationQuery? paginationQuery = null, CancellationToken ct = default);
+
+		public Task<ApiResult<PostResponse>> CreatePostAsync(CreatePostRequest request, CancellationToken ct = default);
+
+		public Task<ApiResult<PostResponse>> UpdatePostAsync(string slug, UpdatePostRequest request,
+			CancellationToken ct = default);
+
+		public Task<ApiResult<PostResponse>> DeletePostAsync(string slug, CancellationToken ct = default);
 
 		public Task<ApiResult<TagResponse>> CreateTagAsync(CreateTagRequest createTagRequest,
 			CancellationToken ct = default);

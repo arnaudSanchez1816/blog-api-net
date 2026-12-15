@@ -20,6 +20,7 @@
 			_userSession = userSession;
 		}
 
+		#region Posts
 		public async Task<ApiResult<PostResponse>> GetPostAsync(string slug,
 			CancellationToken ct = default)
 		{
@@ -45,6 +46,33 @@
 			return await SendAsync<GetPostsResponse>(requestMessage, ct);
 		}
 
+		public async Task<ApiResult<PostResponse>> CreatePostAsync(CreatePostRequest request,
+			CancellationToken ct = default)
+		{
+			HttpRequestMessage requestMessage =
+				CreateRequestMessage(HttpMethod.Post, "api/v1/posts", _userSession.AccessToken, request);
+			return await SendAsync<PostResponse>(requestMessage, ct);
+		}
+
+		public async Task<ApiResult<PostResponse>> UpdatePostAsync(string slug, UpdatePostRequest request,
+			CancellationToken ct = default)
+		{
+			HttpRequestMessage requestMessage = CreateRequestMessage(HttpMethod.Put,
+				$"api/v1/posts/{slug}",
+				_userSession.AccessToken,
+				request);
+			return await SendAsync<PostResponse>(requestMessage, ct);
+		}
+
+		public async Task<ApiResult<PostResponse>> DeletePostAsync(string slug, CancellationToken ct = default)
+		{
+			HttpRequestMessage requestMessage =
+				CreateRequestMessage(HttpMethod.Delete, $"api/v1/posts/{slug}", _userSession.AccessToken);
+			return await SendAsync<PostResponse>(requestMessage, ct);
+		}
+		#endregion
+
+		#region Tags
 		public async Task<ApiResult<TagResponse>> CreateTagAsync(CreateTagRequest createTagRequest,
 			CancellationToken ct = default)
 		{
@@ -78,6 +106,7 @@
 				CreateRequestMessage(HttpMethod.Get, "api/v1/tags", _userSession.AccessToken);
 			return await SendAsync<GetTagsResponse>(requestMessage, ct);
 		}
+		#endregion
 
 		private static string PreparePostsFetchingUrl(string baseUrl, GetPostsFilterQuery? filterQuery,
 			PaginationQuery? paginationQuery)

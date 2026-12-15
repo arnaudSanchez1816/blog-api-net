@@ -3,11 +3,11 @@
 	using BlogApi.Contracts.V1.Requests;
 	using CommunityToolkit.Mvvm.Input;
 	using Factories;
-	using Http.Clients;
 	using Microsoft.Extensions.Logging;
 	using PostList;
 	using Services.AuthService;
 	using Services.Navigation;
+	using Stores.Posts;
 
 	public partial class HomepageViewModel : NavigationPageViewModel
 	{
@@ -27,13 +27,13 @@
 			get => "Home";
 		}
 
-		public HomepageViewModel(INavigationService navigationService, IBlogApiClient apiClient,
+		public HomepageViewModel(INavigationService navigationService, IPostStore postStore,
 			ILogger<HomepageViewModel> logger, UserSession userSession, IPostListViewModelFactory postListFactory)
 		{
 			_navigationService = navigationService;
 			_logger = logger;
 			_userSession = userSession;
-			RecentPosts = postListFactory.Create(apiClient.GetPostsAsync,
+			RecentPosts = postListFactory.Create(postStore.GetPostsAsync,
 				new PostListOptions
 				{
 					PageSize = 5,
@@ -43,7 +43,7 @@
 
 		public override void OnNavigatedTo()
 		{
-			RecentPosts.LoadPostsCommand.Execute(null);
+			RecentPosts.LoadPosts();
 		}
 
 		[RelayCommand]
