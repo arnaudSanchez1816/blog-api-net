@@ -86,6 +86,11 @@
 				throw new InvalidOperationException("Navigation stack is unexpectedly empty !");
 			}
 
+			if (CurrentViewModel is INavigationAware navigationAware)
+			{
+				navigationAware.OnNavigatedTo();
+			}
+
 			CurrentViewModelChanged?.Invoke(CurrentViewModel);
 		}
 
