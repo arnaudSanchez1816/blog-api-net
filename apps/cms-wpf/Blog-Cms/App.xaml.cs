@@ -23,10 +23,7 @@ namespace BlogCms
 
 		public App()
 		{
-			HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings()
-			{
-				EnvironmentName = Environments.Development
-			});
+			HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 
 			builder.Services.InstallBlogApiClient();
 			builder.Services.InstallNavigation();
