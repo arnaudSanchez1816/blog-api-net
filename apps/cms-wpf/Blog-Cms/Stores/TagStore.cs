@@ -6,7 +6,7 @@
 	using CommunityToolkit.Mvvm.Messaging;
 	using Http;
 	using Http.Clients;
-	using Messages;
+	using Messages.Tags;
 	using Messages.Messengers;
 	using Microsoft.Extensions.Logging;
 

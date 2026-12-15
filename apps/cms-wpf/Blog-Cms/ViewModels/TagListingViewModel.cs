@@ -11,7 +11,7 @@
 	using Dialogs;
 	using Extensions;
 	using Http;
-	using Messages;
+	using Messages.Tags;
 	using Messages.Messengers;
 	using Microsoft.Extensions.Logging;
 	using Services.DialogService;

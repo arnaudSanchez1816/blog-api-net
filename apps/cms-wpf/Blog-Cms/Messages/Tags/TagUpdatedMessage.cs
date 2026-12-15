@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Messages
+﻿namespace BlogCms.Messages.Tags
 {
 	using BlogApi.Contracts.V1.Responses;
 
