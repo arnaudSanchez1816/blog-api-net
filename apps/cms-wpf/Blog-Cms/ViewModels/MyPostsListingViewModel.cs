@@ -1,11 +1,15 @@
 ﻿namespace BlogCms.ViewModels
 {
+	using CommunityToolkit.Mvvm.Input;
 	using Factories;
 	using PostList;
+	using Services.Navigation;
 	using Stores.Posts;
 
-	public class MyPostsListingViewModel : NavigationPageViewModel
+	public partial class MyPostsListingViewModel : NavigationPageViewModel
 	{
+		private readonly INavigationService _navigationService;
+		
 		public PostListViewModel Posts { get; }
 
 		public override string Title
@@ -14,14 +18,21 @@
 		}
 
 		public MyPostsListingViewModel(IPostStore postStore,
-			IPostListViewModelFactory postListFactory)
+			IPostListViewModelFactory postListFactory, INavigationService navigationService)
 		{
+			_navigationService = navigationService;
 			Posts = postListFactory.Create(postStore.GetMyPostsAsync);
 		}
 
 		public override void OnNavigatedTo()
 		{
 			Posts.LoadPosts();
+		}
+
+		[RelayCommand]
+		private void CreatePost()
+		{
+			_navigationService.NavigateTo<CreatePostViewModel>();
 		}
 	}
 }

@@ -9,6 +9,15 @@
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:MyPostsListingViewModel}">
     <Grid>
-        <ContentPresenter Content="{Binding Posts}" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:Button Grid.Row="0"
+                   Appearance="Primary"
+                   Content="Create Post"
+                   Command="{Binding CreatePostCommand}" />
+        <ContentPresenter Grid.Row="1"
+                          Content="{Binding Posts}" />
     </Grid>
 </UserControl>

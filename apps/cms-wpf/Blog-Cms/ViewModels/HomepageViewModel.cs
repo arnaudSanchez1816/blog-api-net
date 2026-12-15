@@ -56,7 +56,8 @@
 		[RelayCommand]
 		private void CreatePost()
 		{
-			throw new NotImplementedException();
+			_navigationService.SetNavigationRoot<MyPostsListingViewModel>();
+			_navigationService.NavigateTo<CreatePostViewModel>();
 		}
 
 		public override void Dispose()
