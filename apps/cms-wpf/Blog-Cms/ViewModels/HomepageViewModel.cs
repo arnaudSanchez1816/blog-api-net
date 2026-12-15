@@ -49,6 +49,7 @@
 		[RelayCommand]
 		private void CreateTag()
 		{
+			_navigationService.SetNavigationRoot<TagListingViewModel>();
 			_navigationService.NavigateTo<CreateTagViewModel>();
 		}
 

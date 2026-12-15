@@ -1,6 +1,7 @@
 ﻿namespace BlogCms.Services.Navigation
 {
 	using System.Collections.ObjectModel;
+	using Messages.Messengers;
 	using ViewModels;
 	using ViewModels.Factory;
 
@@ -31,6 +32,7 @@
 		}
 
 		public event Action<NavigationPageViewModel>? CurrentViewModelChanged;
+		public event Action<NavigationPageViewModel>? NavigationRootChanged;
 
 		public void SetNavigationRoot<TViewModel>(params object[] parameters)
 			where TViewModel : NavigationPageViewModel
@@ -52,6 +54,7 @@
 			_navigationStack.Push(rootViewModel);
 			_navigationHistory.Add(rootViewModel);
 			CurrentViewModelChanged?.Invoke(rootViewModel);
+			NavigationRootChanged?.Invoke(rootViewModel);
 		}
 
 		public void NavigateTo<TViewModel>(params object[] parameters) where TViewModel : NavigationPageViewModel

@@ -35,36 +35,49 @@
 		{
 			_navigationService = navigationService;
 			_navigationService.CurrentViewModelChanged += OnCurrentViewModelChanged;
+			_navigationService.NavigationRootChanged += OnNavigationRootChanged;
 			NavigationItems =
 			[
 				new NavigationItem
 				{
 					Title = "Home",
 					Icon = SymbolRegular.Home24,
+					PageViewModel = typeof(HomepageViewModel),
 					NavigateCallback = (n) => n.SetNavigationRoot<HomepageViewModel>()
 				},
 				new NavigationItem
 				{
 					Title = "Posts",
 					Icon = SymbolRegular.Document24,
+					PageViewModel = typeof(PostListingViewModel),
 					NavigateCallback = (n) => n.SetNavigationRoot<PostListingViewModel>()
 				},
 				new NavigationItem
 				{
 					Title = "My Posts",
 					Icon = SymbolRegular.Document24,
+					PageViewModel = typeof(MyPostsListingViewModel),
 					NavigateCallback = (n) => n.SetNavigationRoot<MyPostsListingViewModel>()
 				},
 				new NavigationItem
 				{
 					Title = "Tags",
 					Icon = SymbolRegular.Tag24,
+					PageViewModel = typeof(TagListingViewModel),
 					NavigateCallback = (n) => n.SetNavigationRoot<TagListingViewModel>()
 				}
 			];
 			SelectedNavigationItem = NavigationItems[0];
 			Breadcrumb = viewModelFactory.Create<BreadcrumbViewModel>();
 			CurrentUser = viewModelFactory.Create<LoggedInUserDetailsViewModel>();
+		}
+
+		private void OnNavigationRootChanged(NavigationPageViewModel newRoot)
+		{
+			if (SelectedNavigationItem == null || SelectedNavigationItem.PageViewModel != newRoot.GetType())
+			{
+				SelectedNavigationItem = NavigationItems.FirstOrDefault(n => n.PageViewModel == newRoot.GetType());
+			}
 		}
 
 		private void OnCurrentViewModelChanged(ViewModelBase obj)
@@ -86,6 +99,7 @@
 
 		public override void Dispose()
 		{
+			_navigationService.NavigationRootChanged -= OnNavigationRootChanged;
 			_navigationService.CurrentViewModelChanged -= OnCurrentViewModelChanged;
 			_navigationService.Clear();
 			base.Dispose();
@@ -96,6 +110,7 @@
 			public required string Title { get; init; }
 			public required SymbolRegular Icon { get; init; }
 			public required Action<INavigationService> NavigateCallback { get; init; }
+			public required Type PageViewModel { get; init; }
 		}
 	}
 }
