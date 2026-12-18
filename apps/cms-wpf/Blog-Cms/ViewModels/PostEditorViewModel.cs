@@ -5,14 +5,17 @@
 	using CommunityToolkit.Mvvm.ComponentModel;
 	using CommunityToolkit.Mvvm.Input;
 	using Controls.StateContentPresenter;
+	using Dialogs;
 	using Http;
 	using Http.Clients;
 	using Microsoft.Extensions.Logging;
+	using Services.DialogService;
 	using Services.WindowService;
 
 	public partial class PostEditorViewModel : WindowViewModel, ICloseGuard
 	{
 		private readonly IBlogApiClient _apiClient;
+		private readonly IDialogService _dialogService;
 		private readonly ILogger<PostEditorViewModel> _logger;
 
 		[ObservableProperty]
@@ -30,6 +33,12 @@
 		[ObservableProperty]
 		public partial string PostBody { get; set; } = string.Empty;
 
+		[ObservableProperty]
+		public partial DateTimeOffset? PublicationDate { get; private set; }
+
+		[ObservableProperty]
+		public partial int ReadingTime { get; private set; }
+
 		public bool HasUnsavedChanges
 		{
 			get => true;
@@ -41,10 +50,12 @@
 		[ObservableProperty]
 		public partial LoadState State { get; private set; }
 
-		public PostEditorViewModel(Guid id, IBlogApiClient apiClient, ILogger<PostEditorViewModel> logger)
+		public PostEditorViewModel(Guid id, IBlogApiClient apiClient, ILogger<PostEditorViewModel> logger,
+			IDialogService dialogService)
 		{
 			_apiClient = apiClient;
 			_logger = logger;
+			_dialogService = dialogService;
 			LoadPostDetailsCommand.Execute(id);
 		}
 
@@ -71,6 +82,8 @@
 				PostDetails = result.Value;
 				PostTitle = PostDetails.Title;
 				PostBody = PostDetails.Body;
+				ReadingTime = PostDetails.ReadingTime;
+				PublicationDate = PostDetails.PublishedAt;
 			}
 		}
 
@@ -78,6 +91,19 @@
 		private async Task SavePost(CancellationToken ct)
 		{
 			_logger.LogInformation("Saved !");
+		}
+
+		[RelayCommand]
+		private async Task EditPostTitle(CancellationToken ct)
+		{
+			EditPostTitleDialogViewModel editPostTitleDialogViewModel = new EditPostTitleDialogViewModel(PostTitle);
+			bool confirmed = await _dialogService.ShowFormAsync(editPostTitleDialogViewModel, ct);
+			if (!confirmed)
+			{
+				return;
+			}
+
+			PostTitle = editPostTitleDialogViewModel.PostTitle;
 		}
 	}
 }

@@ -36,6 +36,7 @@
                     <MenuItem Header="Cu_t" Command="Cut" />
                     <MenuItem Header="_Paste" Command="Paste" />
                     <Separator />
+                    <MenuItem Header="_Title" Command="{Binding EditPostTitleCommand}" />
                     <MenuItem Header="_Tags" />
                 </MenuItem>
             </Menu>
@@ -72,8 +73,24 @@
                               VerticalAlignment="Stretch"
                               ShowsPreview="True"
                               Width="5" />
-                <md:MarkdownViewer Grid.Column="2"
-                                   Markdown="{Binding PostBody}" />
+
+
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
+                                  Style="{StaticResource Header}" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal">
+                        <TextBlock Text="{Binding PublicationDate}" />
+                        <TextBlock Text="{Binding ReadingTime}"
+                                   Margin="10 0 0 0" />
+                    </StackPanel>
+                    <md:MarkdownViewer Grid.Row="2"
+                                       Markdown="{Binding PostBody}" />
+                </Grid>
             </Grid>
         </DockPanel>
     </scp:StateContentPresenter>
