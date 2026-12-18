@@ -17,18 +17,15 @@
 		private readonly IBlogApiClient _apiClient;
 		private readonly IDialogService _dialogService;
 		private readonly ILogger<PostEditorViewModel> _logger;
-
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(Title))]
-		private partial PostResponse? PostDetails { get; set; }
+		private PostResponse? _postDetails;
 
 		public override string Title
 		{
-			get => PostDetails != null ? $"Edit : {PostDetails.Title}" : "Edit Post";
+			get => $"Edit : {PostTitle}{(HasUnsavedChanges ? " *" : string.Empty)}";
 		}
 
 		[ObservableProperty]
-		public partial string PostTitle { get; set; } = string.Empty;
+		public partial string PostTitle { get; private set; } = string.Empty;
 
 		[ObservableProperty]
 		public partial string PostBody { get; set; } = string.Empty;
@@ -41,7 +38,16 @@
 
 		public bool HasUnsavedChanges
 		{
-			get => true;
+			get
+			{
+				if (_postDetails == null)
+				{
+					return false;
+				}
+
+				return PostTitle != _postDetails.Title ||
+						PostBody != _postDetails.Body;
+			}
 		}
 
 		[ObservableProperty]
@@ -79,15 +85,15 @@
 			else
 			{
 				State = LoadState.Loaded;
-				PostDetails = result.Value;
-				PostTitle = PostDetails.Title;
-				PostBody = PostDetails.Body;
-				ReadingTime = PostDetails.ReadingTime;
-				PublicationDate = PostDetails.PublishedAt;
+				_postDetails = result.Value;
+				PostTitle = _postDetails.Title;
+				PostBody = _postDetails.Body;
+				ReadingTime = _postDetails.ReadingTime;
+				PublicationDate = _postDetails.PublishedAt;
 			}
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(HasUnsavedChanges))]
 		private async Task SavePost(CancellationToken ct)
 		{
 			_logger.LogInformation("Saved !");
@@ -104,6 +110,23 @@
 			}
 
 			PostTitle = editPostTitleDialogViewModel.PostTitle;
+		}
+
+		partial void OnPostTitleChanged(string value)
+		{
+			OnDirtyStateChanged();
+		}
+
+		partial void OnPostBodyChanged(string value)
+		{
+			OnDirtyStateChanged();
+		}
+
+		private void OnDirtyStateChanged()
+		{
+			OnPropertyChanged(nameof(HasUnsavedChanges));
+			OnPropertyChanged(nameof(Title));
+			SavePostCommand.NotifyCanExecuteChanged();
 		}
 	}
 }
