@@ -3,56 +3,68 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://schemas.lepo.co/wpfui/2022/xaml/markdown"
              xmlns:vm="clr-namespace:BlogCms.ViewModels"
+             xmlns:scp="clr-namespace:BlogCms.Controls.StateContentPresenter"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:PostEditorViewModel}">
-    <DockPanel>
-        <Menu DockPanel.Dock="Top">
-            <MenuItem Header="_Post">
-                <MenuItem Header="_Save" Command="Save" />
-                <Separator />
-                <MenuItem Header="_Publish" />
-                <MenuItem Header="_Delete" />
-                <Separator />
-                <MenuItem Header="_Close" Command="Close" />
-            </MenuItem>
-            <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" Command="Undo" />
-                <MenuItem Header="_Redo" Command="Redo" />
-                <Separator />
-                <MenuItem Header="_Copy" Command="Copy" />
-                <MenuItem Header="Cu_t" Command="Cut" />
-                <MenuItem Header="_Paste" Command="Paste" />
-                <Separator />
-                <MenuItem Header="_Tags" />
-            </MenuItem>
-        </Menu>
-        <ToolBarTray DockPanel.Dock="Top">
-            <ToolBar>
-                <Button Content="Edit" />
-                <Button Content="Split" />
-                <Button Content="Preview" />
-            </ToolBar>
-        </ToolBarTray>
-        <StatusBar DockPanel.Dock="Bottom" Padding="0">
-            <StatusBarItem>
-                <TextBlock Text="Line 1, Char 24" />
-            </StatusBarItem>
-        </StatusBar>
-        <Grid DockPanel.Dock="Bottom">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" />
-            <GridSplitter Grid.Column="1"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Stretch"
-                          ShowsPreview="True"
-                          Width="5" />
-            <TextBox Grid.Column="2" />
-        </Grid>
-    </DockPanel>
+    <scp:StateContentPresenter State="{Binding State}"
+                               ErrorMessage="{Binding ErrorMessage}">
+        <DockPanel>
+            <Menu DockPanel.Dock="Top">
+                <MenuItem Header="_Post">
+                    <MenuItem Header="_Save" Command="Save" />
+                    <Separator />
+                    <MenuItem Header="_Publish" />
+                    <MenuItem Header="_Delete" />
+                    <Separator />
+                    <MenuItem Header="_Close" Command="Close" />
+                </MenuItem>
+                <MenuItem Header="_Edit">
+                    <MenuItem Header="_Undo" Command="Undo" />
+                    <MenuItem Header="_Redo" Command="Redo" />
+                    <Separator />
+                    <MenuItem Header="_Copy" Command="Copy" />
+                    <MenuItem Header="Cu_t" Command="Cut" />
+                    <MenuItem Header="_Paste" Command="Paste" />
+                    <Separator />
+                    <MenuItem Header="_Tags" />
+                </MenuItem>
+            </Menu>
+            <ToolBarTray DockPanel.Dock="Top">
+                <ToolBar>
+                    <Button Content="Edit" />
+                    <Button Content="Split" />
+                    <Button Content="Preview" />
+                </ToolBar>
+            </ToolBarTray>
+            <StatusBar DockPanel.Dock="Bottom" Padding="0">
+                <StatusBarItem>
+                    <TextBlock Name="TextBlockCursorPosition"
+                               Text="Line 1, Char 1" />
+                </StatusBarItem>
+            </StatusBar>
+            <Grid DockPanel.Dock="Bottom">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0"
+                         Name="TextBoxPostBody"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         SelectionChanged="TextBoxPostBody_OnSelectionChanged"
+                         Text="{Binding PostBody, UpdateSourceTrigger=PropertyChanged}" />
+                <GridSplitter Grid.Column="1"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Stretch"
+                              ShowsPreview="True"
+                              Width="5" />
+                <md:MarkdownViewer Grid.Column="2"
+                                   Markdown="{Binding PostBody}" />
+            </Grid>
+        </DockPanel>
+    </scp:StateContentPresenter>
 </UserControl>

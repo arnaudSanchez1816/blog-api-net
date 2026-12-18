@@ -21,6 +21,14 @@
 		}
 
 		#region Posts
+		public async Task<ApiResult<PostResponse>> GetPostAsync(Guid id,
+			CancellationToken ct = default)
+		{
+			HttpRequestMessage requestMessage =
+				CreateRequestMessage(HttpMethod.Get, $"api/v1/posts/id/{id}", _userSession.AccessToken);
+			return await SendAsync<PostResponse>(requestMessage, ct);
+		}
+		
 		public async Task<ApiResult<PostResponse>> GetPostAsync(string slug,
 			CancellationToken ct = default)
 		{

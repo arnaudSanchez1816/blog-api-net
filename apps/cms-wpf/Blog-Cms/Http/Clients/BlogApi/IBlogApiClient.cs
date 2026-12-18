@@ -6,7 +6,7 @@
 
 	public interface IBlogApiClient
 	{
- 		
+		public Task<ApiResult<PostResponse>> GetPostAsync(Guid id, CancellationToken ct = default);
 		public Task<ApiResult<PostResponse>> GetPostAsync(string slug, CancellationToken ct = default);
 
 		public Task<ApiResult<GetPostsResponse>> GetPostsAsync(GetPostsFilterQuery? filterQuery = null,
