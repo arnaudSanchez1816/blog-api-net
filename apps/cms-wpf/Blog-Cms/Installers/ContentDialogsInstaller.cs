@@ -10,6 +10,7 @@
 		{
 			services.AddSingleton<IContentDialogService, ContentDialogService>();
 			services.AddSingleton<IDialogService, DialogService>();
+			services.AddSingleton<IDialogServiceFactory, DialogServiceFactory>();
 
 			return services;
 		}

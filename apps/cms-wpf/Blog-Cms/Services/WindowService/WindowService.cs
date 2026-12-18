@@ -1,6 +1,7 @@
 ﻿namespace BlogCms.Services.WindowService
 {
 	using System.Windows;
+	using DialogService;
 	using ViewModels;
 	using ViewModels.Factory;
 	using Views.Windows;
@@ -9,16 +10,18 @@
 	{
 		private readonly List<IWindowHandle> _activeWindows;
 		private readonly IViewModelFactory _viewModelFactory;
+		private readonly IDialogServiceFactory _dialogServiceFactory;
 
 		public IEnumerable<IWindowHandle> OpenedWindows
 		{
 			get => _activeWindows;
 		}
 
-		public WindowService(IViewModelFactory viewModelFactory)
+		public WindowService(IViewModelFactory viewModelFactory, IDialogServiceFactory dialogServiceFactory)
 		{
 			_activeWindows = new List<IWindowHandle>();
 			_viewModelFactory = viewModelFactory;
+			_dialogServiceFactory = dialogServiceFactory;
 		}
 
 		public void Dispose()
@@ -33,12 +36,14 @@
 
 		public IWindowHandle Show<TViewModel>(params object[] args) where TViewModel : WindowViewModel
 		{
-			TViewModel windowViewModel = _viewModelFactory.Create<TViewModel>(args);
 			HostWindow hostWindow = new HostWindow
 			{
-				DataContext = windowViewModel,
 				Owner = Application.Current.MainWindow
 			};
+			IDialogService dialogService = _dialogServiceFactory.Create(hostWindow.DialogHost);
+			TViewModel windowViewModel = _viewModelFactory.CreateForWindow<TViewModel>(dialogService, args);
+			hostWindow.DataContext = windowViewModel;
+
 			WindowHandle handle = new WindowHandle(hostWindow, windowViewModel);
 			_activeWindows.Add(handle);
 			handle.Closed += sender =>

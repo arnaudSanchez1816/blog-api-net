@@ -5,8 +5,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:vm="clr-namespace:BlogCms.ViewModels"
-        xmlns:vmd="clr-namespace:BlogCms.ViewModels.Dialogs"
-        xmlns:dialogs="clr-namespace:BlogCms.Views.Dialogs"
         xmlns:behaviors="clr-namespace:BlogCms.Behaviors"
         behaviors:CloseGuard.IsEnabled="true"
         mc:Ignorable="d"
@@ -19,11 +17,6 @@
         <ContentPresenter Content="{Binding LoggedInStatusViewModel}"
                           Margin="20 10" />
         <ui:ContentDialogHost x:Name="RootDialogHost" IsTabStop="False">
-            <ui:ContentDialogHost.Resources>
-                <DataTemplate DataType="{x:Type vmd:EditTagDialogViewModel}">
-                    <dialogs:EditTagDialogView />
-                </DataTemplate>
-            </ui:ContentDialogHost.Resources>
         </ui:ContentDialogHost>
         <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
     </Grid>
