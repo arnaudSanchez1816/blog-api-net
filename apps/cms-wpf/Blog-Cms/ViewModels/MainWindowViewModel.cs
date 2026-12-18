@@ -4,17 +4,22 @@ namespace BlogCms.ViewModels
 	using Factory;
 	using Microsoft.Extensions.DependencyInjection;
 	using Services.AuthService;
-	using Services.NotificationService;
+	using Services.WindowService;
 
-	public partial class MainWindowViewModel : ViewModelBase
+	public partial class MainWindowViewModel : ViewModelBase, ICloseGuard
 	{
-		private readonly IServiceScopeFactory _scopeFactory;
 		private readonly IAuthService _authService;
+		private readonly IServiceScopeFactory _scopeFactory;
 
 		private IServiceScope? _currentScope;
 
 		[ObservableProperty]
 		public partial ViewModelBase? LoggedInStatusViewModel { get; private set; }
+
+		public bool HasUnsavedChanges
+		{
+			get => LoggedInStatusViewModel is ICloseGuard { HasUnsavedChanges: true };
+		}
 
 		public MainWindowViewModel(IAuthService authService,
 			IServiceScopeFactory scopeFactory)
@@ -22,6 +27,16 @@ namespace BlogCms.ViewModels
 			_authService = authService;
 			_scopeFactory = scopeFactory;
 			LoggedInStatusViewModel = new StartupViewModel();
+		}
+
+		public Task<bool> ConfirmCloseAsync()
+		{
+			if (LoggedInStatusViewModel is ICloseGuard { HasUnsavedChanges: true } guard)
+			{
+				return guard.ConfirmCloseAsync();
+			}
+
+			return Task.FromResult(true);
 		}
 
 		public async Task InitializeAsync()
@@ -58,7 +73,7 @@ namespace BlogCms.ViewModels
 		{
 			ChangeScope<LoggedInShellViewModel>();
 		}
-		
+
 		private void OnSessionEnded(SessionEndReason reason)
 		{
 			LoginViewModel.LoginReason? loginReason = reason switch
@@ -67,7 +82,7 @@ namespace BlogCms.ViewModels
 				SessionEndReason.Expired => LoginViewModel.LoginReason.SessionExpired,
 				_ => null
 			};
-			
+
 			if (loginReason != null)
 			{
 				ChangeScope<LoginViewModel>(loginReason);

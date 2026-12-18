@@ -5,12 +5,15 @@
 	using Factory;
 	using Services.AuthService;
 	using Services.NotificationService;
+	using Services.PostEditorLauncher;
+	using Services.WindowService;
 	using Wpf.Ui.Controls;
 	using INavigationService = Services.Navigation.INavigationService;
 
-	public partial class LoggedInShellViewModel : ViewModelBase
+	public partial class LoggedInShellViewModel : ViewModelBase, ICloseGuard
 	{
 		private readonly INavigationService _navigationService;
+		private readonly IWindowService _windowService;
 
 		public IReadOnlyList<NavigationItem> NavigationItems { get; }
 
@@ -31,9 +34,10 @@
 		}
 
 		public LoggedInShellViewModel(INavigationService navigationService,
-			IViewModelFactory viewModelFactory)
+			IViewModelFactory viewModelFactory, IWindowService windowService)
 		{
 			_navigationService = navigationService;
+			_windowService = windowService;
 			_navigationService.CurrentViewModelChanged += OnCurrentViewModelChanged;
 			_navigationService.NavigationRootChanged += OnNavigationRootChanged;
 			NavigationItems =
@@ -111,6 +115,49 @@
 			public required SymbolRegular Icon { get; init; }
 			public required Action<INavigationService> NavigateCallback { get; init; }
 			public required Type PageViewModel { get; init; }
+		}
+
+		public bool HasUnsavedChanges
+		{
+			get
+			{
+				foreach (IWindowHandle windowHandle in _windowService.OpenedWindows)
+				{
+					if (windowHandle.HasUnsavedChanges)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		public async Task<bool> ConfirmCloseAsync()
+		{
+			// ToList to make a copy of the original opened windows list since we will be closing them as we go
+			foreach (IWindowHandle windowHandle in _windowService.OpenedWindows.ToList())
+			{
+				if (windowHandle.IsClosed)
+				{
+					continue;
+				}
+
+				if (windowHandle.ViewModel is ICloseGuard { HasUnsavedChanges: true } guard)
+				{
+					windowHandle.Activate();
+					if (await guard.ConfirmCloseAsync() == false)
+					{
+						// User canceled the close operation
+						return false;
+					}
+				}
+
+				// User confirmed the close operation
+				windowHandle.Close(true);
+			}
+
+			return true;
 		}
 	}
 }
