@@ -10,7 +10,8 @@ namespace BlogCms
 	using Microsoft.Extensions.DependencyInjection;
 	using Microsoft.Extensions.Hosting;
 	using Microsoft.Extensions.Logging;
-	using Stores;
+	using Services.PostEditorLauncher;
+	using Services.WindowService;
 	using ViewModels;
 	using ViewModels.Factory;
 	using ViewModels.PostList;
@@ -39,6 +40,8 @@ namespace BlogCms
 			builder.Services.AddScoped<IUserSessionMessenger, UserSessionMessenger>();
 			// Scoped since PostListViewModelFactory has scoped dependency
 			builder.Services.AddScoped<IPostListViewModelFactory, PostListViewModelFactory>();
+			builder.Services.AddScoped<IWindowService, WindowService>();
+			builder.Services.AddScoped<IPostEditorLauncher, PostEditorLauncher>();
 
 			DispatcherUnhandledException += OnDispatcherUnhandledException;
 			TaskScheduler.UnobservedTaskException += TaskSchedulerOnUnobservedTaskException;
