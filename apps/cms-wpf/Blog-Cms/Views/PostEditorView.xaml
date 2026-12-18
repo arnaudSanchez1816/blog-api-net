@@ -4,17 +4,24 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:md="http://schemas.lepo.co/wpfui/2022/xaml/markdown"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:BlogCms.ViewModels"
              xmlns:scp="clr-namespace:BlogCms.Controls.StateContentPresenter"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:PostEditorViewModel}">
+    <UserControl.InputBindings>
+        <KeyBinding Modifiers="Control" Key="S"
+                    Command="{Binding SavePostCommand}" />
+    </UserControl.InputBindings>
     <scp:StateContentPresenter State="{Binding State}"
                                ErrorMessage="{Binding ErrorMessage}">
         <DockPanel>
             <Menu DockPanel.Dock="Top">
                 <MenuItem Header="_Post">
-                    <MenuItem Header="_Save" Command="Save" />
+                    <MenuItem Header="_Save"
+                              InputGestureText="Ctrl+S"
+                              Command="{Binding SavePostCommand}" />
                     <Separator />
                     <MenuItem Header="_Publish" />
                     <MenuItem Header="_Delete" />
@@ -34,9 +41,12 @@
             </Menu>
             <ToolBarTray DockPanel.Dock="Top">
                 <ToolBar>
-                    <Button Content="Edit" />
-                    <Button Content="Split" />
-                    <Button Content="Preview" />
+                    <ui:Button Icon="{ui:SymbolIcon TextColumnOne24}"
+                               ToolTip="Editor Only" />
+                    <ui:Button Icon="{ui:SymbolIcon PanelLeft24}"
+                               ToolTip="Editor and Preview" />
+                    <ui:Button Icon="{ui:SymbolIcon Image24}"
+                               ToolTip="Preview Only" />
                 </ToolBar>
             </ToolBarTray>
             <StatusBar DockPanel.Dock="Bottom" Padding="0">

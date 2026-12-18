@@ -9,5 +9,8 @@
         mc:Ignorable="d"
         Title="{Binding Title}" Height="450" Width="800"
         d:DataContext="{d:DesignInstance viewModels:WindowViewModel}">
+    <Window.CommandBindings>
+        <CommandBinding Command="Close" Executed="OnCloseExecuted" />
+    </Window.CommandBindings>
     <ContentPresenter Content="{Binding}" />
 </Window>

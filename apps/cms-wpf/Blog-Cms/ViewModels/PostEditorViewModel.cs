@@ -7,11 +7,13 @@
 	using Controls.StateContentPresenter;
 	using Http;
 	using Http.Clients;
+	using Microsoft.Extensions.Logging;
 	using Services.WindowService;
 
 	public partial class PostEditorViewModel : WindowViewModel, ICloseGuard
 	{
 		private readonly IBlogApiClient _apiClient;
+		private readonly ILogger<PostEditorViewModel> _logger;
 
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(Title))]
@@ -39,9 +41,10 @@
 		[ObservableProperty]
 		public partial LoadState State { get; private set; }
 
-		public PostEditorViewModel(Guid id, IBlogApiClient apiClient)
+		public PostEditorViewModel(Guid id, IBlogApiClient apiClient, ILogger<PostEditorViewModel> logger)
 		{
 			_apiClient = apiClient;
+			_logger = logger;
 			LoadPostDetailsCommand.Execute(id);
 		}
 
@@ -52,11 +55,11 @@
 		}
 
 		[RelayCommand]
-		private async Task LoadPostDetails(Guid id)
+		private async Task LoadPostDetails(Guid id, CancellationToken ct)
 		{
 			State = LoadState.Loading;
 			ErrorMessage = null;
-			ApiResult<PostResponse> result = await _apiClient.GetPostAsync(id);
+			ApiResult<PostResponse> result = await _apiClient.GetPostAsync(id, ct);
 			if (result.IsSuccess == false)
 			{
 				State = LoadState.Error;
@@ -69,6 +72,12 @@
 				PostTitle = PostDetails.Title;
 				PostBody = PostDetails.Body;
 			}
+		}
+
+		[RelayCommand]
+		private async Task SavePost(CancellationToken ct)
+		{
+			_logger.LogInformation("Saved !");
 		}
 	}
 }

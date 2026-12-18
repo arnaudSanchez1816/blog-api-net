@@ -2,6 +2,7 @@
 {
 	using System.ComponentModel;
 	using System.Windows;
+	using System.Windows.Input;
 	using ViewModels;
 
 	public partial class HostWindow : Window, IView<WindowViewModel>
@@ -33,6 +34,11 @@
 			}
 
 			base.OnClosed(e);
+		}
+
+		private void OnCloseExecuted(object sender, ExecutedRoutedEventArgs e)
+		{
+			Close();
 		}
 	}
 }
