@@ -4,12 +4,13 @@
 	using Factories;
 	using PostList;
 	using Services.Navigation;
+	using Services.PostEditorLauncher;
 	using Stores.Posts;
 
 	public partial class MyPostsListingViewModel : NavigationPageViewModel
 	{
 		private readonly INavigationService _navigationService;
-		
+
 		public PostListViewModel Posts { get; }
 
 		public override string Title
@@ -18,10 +19,16 @@
 		}
 
 		public MyPostsListingViewModel(IPostStore postStore,
-			IPostListViewModelFactory postListFactory, INavigationService navigationService)
+			IPostListViewModelFactory postListFactory,
+			INavigationService navigationService,
+			IPostEditorLauncher postEditorLauncher)
 		{
 			_navigationService = navigationService;
-			Posts = postListFactory.Create(postStore.GetMyPostsAsync);
+			Posts = postListFactory.Create(postStore.GetMyPostsAsync,
+				post =>
+				{
+					postEditorLauncher.Open(post.Id);
+				});
 		}
 
 		public override void OnNavigatedTo()

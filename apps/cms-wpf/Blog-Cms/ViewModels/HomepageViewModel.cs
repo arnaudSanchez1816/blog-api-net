@@ -11,9 +11,9 @@
 
 	public partial class HomepageViewModel : NavigationPageViewModel
 	{
-		private readonly UserSession _userSession;
-		private readonly INavigationService _navigationService;
 		private readonly ILogger<HomepageViewModel> _logger;
+		private readonly INavigationService _navigationService;
+		private readonly UserSession _userSession;
 
 		public PostListViewModel RecentPosts { get; }
 
@@ -34,6 +34,7 @@
 			_logger = logger;
 			_userSession = userSession;
 			RecentPosts = postListFactory.Create(postStore.GetPostsAsync,
+				post => _navigationService.NavigateTo<PostContentViewModel>(post.Slug),
 				new PostListOptions
 				{
 					PageSize = 5,

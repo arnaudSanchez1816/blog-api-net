@@ -2,7 +2,6 @@
 {
 	using Factories;
 	using Factory;
-	using Microsoft.Extensions.DependencyInjection;
 
 	public class PostListViewModelFactory : IPostListViewModelFactory
 	{
@@ -13,9 +12,12 @@
 			_viewModelFactory = viewModelFactory;
 		}
 
-		public PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate, PostListOptions? options = null)
+		public PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate,
+			OpenPostDelegate openPostDelegate, PostListOptions? options = null)
 		{
-			return _viewModelFactory.Create<PostListViewModel>(fetchPostsDelegate, options ?? new PostListOptions());
+			return _viewModelFactory.Create<PostListViewModel>(fetchPostsDelegate,
+				openPostDelegate,
+				options ?? new PostListOptions());
 		}
 	}
 }

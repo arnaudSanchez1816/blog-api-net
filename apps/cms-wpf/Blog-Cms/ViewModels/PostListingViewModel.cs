@@ -2,6 +2,7 @@
 {
 	using Factories;
 	using PostList;
+	using Services.Navigation;
 	using Stores.Posts;
 
 	public class PostListingViewModel : NavigationPageViewModel
@@ -14,9 +15,10 @@
 		}
 
 		public PostListingViewModel(IPostListViewModelFactory postListFactory,
-			IPostStore postStore)
+			IPostStore postStore, INavigationService navigationService)
 		{
-			Posts = postListFactory.Create(postStore.GetPostsAsync);
+			Posts = postListFactory.Create(postStore.GetPostsAsync,
+				post => navigationService.NavigateTo<PostContentViewModel>(post.Slug));
 		}
 
 		public override void OnNavigatedTo()
