@@ -604,7 +604,93 @@ public class PostsRepositoryTests : IntegrationTestBase
     }
 
     #endregion
+    
+    #region GetPostByIdWithTags
+    [Fact]
+    public async Task GetPostByIdWithTags_ReturnsCorrectCommentsCount_WhenPostHasComments()
+    {
+        // Arrange
+        Post post = new Post
+        {
+            Title = "Post with comments",
+            Slug = "post-with-comments-and-tags",
+            AuthorId = _author.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+        await AddCommentsToPost(post.Id, 2);
 
+        // Act
+        Post? foundPost =
+            await _postsRepository.GetPostByIdWithTags(post.Id, TestContext.Current.CancellationToken);
+
+        // Assert
+        foundPost.Should().NotBeNull();
+        foundPost.CommentsCount.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task GetPostByIdWithTags_ReturnsPostWithTags_WhenPostExists()
+    {
+        // Arrange
+        Tag tag1 = new Tag { Name = "Dotnet", Slug = "dotnet" };
+        Tag tag2 = new Tag { Name = "Asp Net core", Slug = "asp" };
+        _context.Tags.AddRange(tag1, tag2);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Post post = new Post
+        {
+            Title = "Post title",
+            Slug = "post-slug",
+            AuthorId = _author.Id
+        };
+        post.Tags.Add(tag1);
+        post.Tags.Add(tag2);
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        // Act
+        Post? foundPost =
+            await _postsRepository.GetPostByIdWithTags(post.Id, TestContext.Current.CancellationToken);
+
+        // Assert
+        foundPost.Should().NotBeNull();
+        foundPost.Tags.Should().HaveCount(2);
+        foundPost.Tags.Should().Contain(t => t.Slug == "dotnet");
+        foundPost.Tags.Should().Contain(t => t.Slug == "asp");
+    }
+
+    [Fact]
+    public async Task GetPostByIdWithTags_ReturnsPostWithEmptyTags_WhenPostHasNoTags()
+    {
+        // Arrange
+        Post post = new Post
+        {
+            Title = "Post title",
+            Slug = "post-slug",
+            AuthorId = _author.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        // Act
+        Post? foundPost =
+            await _postsRepository.GetPostByIdWithTags(post.Id, TestContext.Current.CancellationToken);
+
+        // Assert
+        foundPost.Should().NotBeNull();
+        foundPost.Tags.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetPostByIdWithTags_ReturnsNull_WhenPostDoesNotExist()
+    {
+        // Act
+        Post? foundPost =
+            await _postsRepository.GetPostByIdWithTags(Guid.NewGuid(), TestContext.Current.CancellationToken);
+
+        // Assert
+        foundPost.Should().BeNull();
+    }
+
+    #endregion
 
     #region GetPosts
 

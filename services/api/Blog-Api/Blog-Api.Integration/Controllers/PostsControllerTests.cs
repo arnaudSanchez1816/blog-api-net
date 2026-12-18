@@ -1780,6 +1780,279 @@ public class PostsControllerTests : IntegrationTestBase
     }
 
     #endregion
+    
+    #region GetById
+    
+    [Fact]
+    public async Task GetById_ReturnsPost_WhenPostExists()
+    {
+        Post post = new Post
+        {
+            Title = "Test Post Title",
+            Slug = "test-post-title",
+            Description = "Test post description",
+            Body = "Test post body content",
+            AuthorId = _author.Id,
+            ReadingTime = 10,
+            PublishedAt = DateTimeOffset.UtcNow
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetAsync($"api/v1.0/posts/id/{post.Id}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        PostResponse? body =
+            await response.Content.ReadFromJsonAsync<PostResponse>(TestContext.Current.CancellationToken);
+        body.Should().NotBeNull();
+        body.Id.Should().Be(post.Id);
+        body.Title.Should().Be(post.Title);
+        body.Slug.Should().Be(post.Slug);
+        body.Description.Should().Be(post.Description);
+        body.Body.Should().Be(post.Body);
+        body.PublishedAt.Should().BeCloseTo(post.PublishedAt.Value, TimeSpan.FromMilliseconds(20));
+        body.ReadingTime.Should().Be(post.ReadingTime);
+        body.Author.Should().NotBeNull();
+        body.Author.Id.Should().Be(_author.Id);
+        body.Author.Name.Should().Be(_author.DisplayName);
+        body.Tags.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsPost_WithTags_WhenPostHasTags()
+    {
+        Tag tag1 = new Tag { Name = "Java", Slug = "java" };
+        Tag tag2 = new Tag { Name = "Spring", Slug = "spring" };
+        await _tagsRepository.AddTag(tag1, TestContext.Current.CancellationToken);
+        await _tagsRepository.AddTag(tag2, TestContext.Current.CancellationToken);
+
+        Post post = new Post
+        {
+            Title = "Post with Tags",
+            Slug = "post-with-tags",
+            AuthorId = _author.Id,
+            PublishedAt = DateTimeOffset.UtcNow
+        };
+        post.Tags.Add(tag1);
+        post.Tags.Add(tag2);
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetAsync($"api/v1.0/posts/id/{post.Id}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        PostResponse? body =
+            await response.Content.ReadFromJsonAsync<PostResponse>(TestContext.Current.CancellationToken);
+        body.Should().NotBeNull();
+        body.Tags.Should().HaveCount(2);
+        body.Tags.Should().Contain(t => t.Slug == "java");
+        body.Tags.Should().Contain(t => t.Slug == "spring");
+    }
+
+    [Fact]
+    public async Task GetById_Returns404_WhenSlugDoesNotExist()
+    {
+        HttpResponseMessage response =
+            await HttpClient.GetAsync($"api/v1.0/posts/id/{Guid.NewGuid()}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        ProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status404NotFound);
+        pd.Title.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task GetById_Returns404_WhenPostIsUnpublishedAndNoAccessTokenIsProvided()
+    {
+        Post post = new Post
+        {
+            Title = "Draft Post",
+            Slug = "draft-post",
+            AuthorId = _author.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetAsync($"api/v1.0/posts/id/{post.Id}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        ProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status404NotFound);
+        pd.Title.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task GetById_Returns403_WhenUserIsNotOwnerAndNoPermissions()
+    {
+        (_, string bearerToken) = await RegisterAuthenticatedUser();
+        Post post = new Post
+        {
+            Title = "Draft Post",
+            Slug = "draft-post",
+            AuthorId = _author.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetWithBearerAsync($"api/v1.0/posts/id/{post.Id}",
+                bearerToken,
+                TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        ProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status403Forbidden);
+        pd.Title.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task GetById_Returns400_WhenIdIsInvalid()
+    {
+        HttpResponseMessage response =
+            await HttpClient.GetAsync($"api/v1.0/posts/id/5454-54ab-dq8s", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ValidationProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status400BadRequest);
+        pd.Title.Should().NotBeNullOrWhiteSpace();
+        pd.Errors.Should().ContainKey("id");
+    }
+    
+    [Fact]
+    public async Task GetById_Returns400_WhenUsingASlug()
+    {
+        Post post = new Post()
+        {
+            Title = "Title",
+            Description = "Description",
+            Slug = "post-slug",
+            AuthorId = _author.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+        
+        HttpResponseMessage response =
+            await HttpClient.GetAsync($"api/v1.0/posts/id/{post.Slug}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ValidationProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status400BadRequest);
+        pd.Title.Should().NotBeNullOrWhiteSpace();
+        pd.Errors.Should().ContainKey("id");
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsDraftPost_WhenUserIsOwner()
+    {
+        (BlogUser user, string bearerToken) = await RegisterAuthenticatedUserWithPermissions([Permissions.Posts.Read]);
+
+        Post post = new Post
+        {
+            Title = "Test Post Title",
+            Slug = "test-post-title",
+            Description = "Test post description",
+            Body = "Test post body content",
+            AuthorId = user.Id,
+            ReadingTime = 2
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetWithBearerAsync($"api/v1.0/posts/id/{post.Id}",
+                bearerToken,
+                TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        PostResponse? body =
+            await response.Content.ReadFromJsonAsync<PostResponse>(TestContext.Current.CancellationToken);
+        body.Should().NotBeNull();
+        body.Id.Should().Be(post.Id);
+        body.Title.Should().Be(post.Title);
+        body.Slug.Should().Be(post.Slug);
+        body.Description.Should().Be(post.Description);
+        body.Body.Should().Be(post.Body);
+        body.PublishedAt.Should().BeNull();
+        body.ReadingTime.Should().Be(post.ReadingTime);
+        body.Author.Should().NotBeNull();
+        body.Author.Id.Should().Be(user.Id);
+        body.Author.Name.Should().Be(user.DisplayName);
+        body.Tags.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetById_Returns401_WhenPostIsUnpublishedAndAccessTokenIsInvalid()
+    {
+        (BlogUser user, string bearerToken) = await RegisterAuthenticatedUserWithPermissions([Permissions.Posts.Read]);
+        Post post = new Post
+        {
+            Title = "Draft Post",
+            Slug = "draft-post",
+            AuthorId = user.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+        IOptions<AppAuthenticationOptions> authenticationOptions =
+            GetRequiredService<IOptions<AppAuthenticationOptions>>();
+        Factory.TimeProvider.Advance(authenticationOptions.Value.AccessTokenLifetime.Add(TimeSpan.FromDays(1)));
+
+        HttpResponseMessage response =
+            await HttpClient.GetWithBearerAsync($"api/v1.0/posts/id/{post.Id}",
+                bearerToken,
+                TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        ProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status401Unauthorized);
+        pd.Title.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsDraftPost_WhenUserHasPermissions()
+    {
+        await CreateRoleWithPermissions("Admin", [Permissions.Posts.Read, Permissions.Posts.ReadUnpublished]);
+        (_, string bearerToken) = await RegisterAuthenticatedUser(roles: ["Admin"]);
+
+        Post post = new Post
+        {
+            Title = "Test Post Title",
+            Slug = "test-post-title",
+            Description = "Test post description",
+            Body = "Test post body content",
+            AuthorId = _author.Id
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response =
+            await HttpClient.GetWithBearerAsync($"api/v1.0/posts/id/{post.Id}",
+                bearerToken,
+                TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        PostResponse? body =
+            await response.Content.ReadFromJsonAsync<PostResponse>(TestContext.Current.CancellationToken);
+        body.Should().NotBeNull();
+        body.Id.Should().Be(post.Id);
+        body.Title.Should().Be(post.Title);
+        body.Slug.Should().Be(post.Slug);
+        body.Description.Should().Be(post.Description);
+        body.Body.Should().Be(post.Body);
+        body.PublishedAt.Should().BeNull();
+        body.Author.Should().NotBeNull();
+        body.Author.Id.Should().Be(_author.Id);
+        body.Author.Name.Should().Be(_author.DisplayName);
+        body.Tags.Should().BeEmpty();
+    }
+
+    #endregion
 
     #region GetPosts
 

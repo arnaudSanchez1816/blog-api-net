@@ -78,7 +78,49 @@ public class PostsController : ControllerBase
 
         return Ok(GetPostsResponse.Create(result.Posts, result.TotalCount, filterQuery, paginationQuery));
     }
+    
+    /// <summary>
+    /// Get a post by its id.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="ct"></param>
+    /// <response code="200"></response>
+    /// <response code="400">When id is bad</response>
+    /// <response code="403"></response>
+    /// <response code="404"></response>
+    /// <returns></returns>
+    [HttpGet(ApiRoutes.Posts.GetById, Name = "GetPostById")]
+    [HasPermission(Permissions.Posts.Read)]
+    public async Task<ActionResult<PostResponse>> GetById(
+        [FromRoute] Guid id, CancellationToken ct)
+    {
+        Post? post = await _postsService.GetPostByIdWithTags(id, ct);
 
+        if (post is null)
+        {
+            return NotFound();
+        }
+
+        if (!post.IsPublished)
+        {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return NotFound();
+            }
+
+            AuthorizationResult authorizationCheck = await _authorizationService.AuthorizeAsync(
+                User,
+                post,
+                Permissions.ToPermissionPolicy(Permissions.Posts.ReadUnpublished));
+            if (!authorizationCheck.Succeeded)
+            {
+                return Forbid();
+            }
+        }
+
+        return Ok(post.ToPostResponse());
+    }
+    
     /// <summary>
     /// Get a post by its slug.
     /// </summary>

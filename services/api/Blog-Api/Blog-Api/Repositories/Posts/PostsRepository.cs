@@ -65,6 +65,15 @@ public class PostsRepository : IPostsRepository
             ct);
     }
 
+    public async Task<Post?> GetPostByIdWithTags(Guid id, CancellationToken ct = default)
+    {
+        return await ToPostWithCommentsCountAsync(_context.Posts
+            .Include(x => x.Author)
+            .Include(x => x.Tags),
+            x => x.Id == id,
+            ct);
+    }
+
     public async Task<Post?> GetPostBySlugWithTags(string slug, CancellationToken ct = default)
     {
         return await ToPostWithCommentsCountAsync(_context.Posts

@@ -10,6 +10,7 @@ public static class ApiRoutes
         public const string Base = $"{ApiRoutes.Base}/posts";
 
         public const string GetAll = "";
+        public const string GetById = "id/{id}";
         public const string GetBySlug = "{slug}";
         public const string Create = "";
         public const string UpdateBySlug = "{slug}";

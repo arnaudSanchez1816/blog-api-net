@@ -41,6 +41,11 @@ public class PostsService : IPostsService
         return await _postsRepository.GetPostBySlug(slug, ct);
     }
 
+    public async Task<Post?> GetPostByIdWithTags(Guid id, CancellationToken ct = default)
+    {
+        return await _postsRepository.GetPostByIdWithTags(id, ct);
+    }
+
     public async Task<Post?> GetPostBySlugWithTags(string slug, CancellationToken ct = default)
     {
         return await _postsRepository.GetPostBySlugWithTags(slug, ct);

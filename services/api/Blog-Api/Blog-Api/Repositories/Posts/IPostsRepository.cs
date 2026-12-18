@@ -9,6 +9,7 @@ public interface IPostsRepository
         CancellationToken ct = default);
 
     public Task<Post?> GetPostBySlug(string slug, CancellationToken ct = default);
+    public Task<Post?> GetPostByIdWithTags(Guid id, CancellationToken ct = default);
     public Task<Post?> GetPostBySlugWithTags(string slug, CancellationToken ct = default);
     public Task<Post?> GetPostBySlugWithComments(string slug, CancellationToken ct = default);
     public Task<IReadOnlyCollection<string>> GetSlugsStartingWithSlug(string slug, CancellationToken ct = default);
