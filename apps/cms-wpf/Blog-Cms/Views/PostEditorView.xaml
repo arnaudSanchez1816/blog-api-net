@@ -67,30 +67,35 @@
                          TextWrapping="Wrap"
                          AcceptsReturn="True"
                          SelectionChanged="TextBoxPostBody_OnSelectionChanged"
-                         Text="{Binding PostBody, UpdateSourceTrigger=PropertyChanged}" />
+                         TextChanged="TextBoxPostBody_OnTextChanged"
+                         TargetUpdated="TextBoxPostBody_OnTargetUpdated"
+                         VerticalScrollBarVisibility="Visible"
+                         Text="{Binding PostBody, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}" />
                 <GridSplitter Grid.Column="1"
                               HorizontalAlignment="Center"
                               VerticalAlignment="Stretch"
                               ShowsPreview="True"
                               Width="5" />
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
+                                      Style="{StaticResource Header}" />
+                        <StackPanel Grid.Row="1" Orientation="Horizontal">
+                            <TextBlock Text="{Binding PublicationDate}" />
+                            <TextBlock Text="{Binding ReadingTime}"
+                                       Margin="10 0 0 0" />
+                        </StackPanel>
+                        <md:MarkdownViewer Grid.Row="2"
+                                           Name="MarkdownPreview"
+                                           PreviewMouseWheel="MarkdownPreview_PreviewMouseWheel" />
+                    </Grid>
+                </ScrollViewer>
 
-
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
-                                  Style="{StaticResource Header}" />
-                    <StackPanel Grid.Row="1" Orientation="Horizontal">
-                        <TextBlock Text="{Binding PublicationDate}" />
-                        <TextBlock Text="{Binding ReadingTime}"
-                                   Margin="10 0 0 0" />
-                    </StackPanel>
-                    <md:MarkdownViewer Grid.Row="2"
-                                       Markdown="{Binding PostBody}" />
-                </Grid>
             </Grid>
         </DockPanel>
     </scp:StateContentPresenter>
