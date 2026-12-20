@@ -38,6 +38,7 @@
 		{
 			ContentDialog contentDialog =
 				CreateDialog(dialogViewModel.Title, dialogViewModel, dialogViewModel.ConfirmText);
+			ScrollViewer.SetVerticalScrollBarVisibility(contentDialog, ScrollBarVisibility.Disabled);
 			contentDialog.SetBinding(ContentDialog.IsPrimaryButtonEnabledProperty,
 				new Binding(nameof(IDialogViewModel.CanConfirm))
 				{

@@ -37,7 +37,7 @@
                     <MenuItem Header="_Paste" Command="Paste" />
                     <Separator />
                     <MenuItem Header="_Title" Command="{Binding EditPostTitleCommand}" />
-                    <MenuItem Header="_Tags" />
+                    <MenuItem Header="_Tags" Command="{Binding EditPostTagsCommand}" />
                 </MenuItem>
             </Menu>
             <ToolBarTray DockPanel.Dock="Top">

@@ -6,6 +6,7 @@
 	using CommunityToolkit.Mvvm.Input;
 	using Controls.StateContentPresenter;
 	using Dialogs;
+	using Factory;
 	using Http;
 	using Http.Clients;
 	using Microsoft.Extensions.Logging;
@@ -17,6 +18,7 @@
 		private readonly IBlogApiClient _apiClient;
 		private readonly IDialogService _dialogService;
 		private readonly ILogger<PostEditorViewModel> _logger;
+		private readonly IViewModelFactory _viewModelFactory;
 		private PostResponse? _postDetails;
 
 		public override string Title
@@ -57,11 +59,12 @@
 		public partial LoadState State { get; private set; }
 
 		public PostEditorViewModel(Guid id, IBlogApiClient apiClient, ILogger<PostEditorViewModel> logger,
-			IDialogService dialogService)
+			IDialogService dialogService, IViewModelFactory viewModelFactory)
 		{
 			_apiClient = apiClient;
 			_logger = logger;
 			_dialogService = dialogService;
+			_viewModelFactory = viewModelFactory;
 			LoadPostDetailsCommand.Execute(id);
 		}
 
@@ -102,7 +105,13 @@
 		[RelayCommand]
 		private async Task EditPostTitle(CancellationToken ct)
 		{
-			EditPostTitleDialogViewModel editPostTitleDialogViewModel = new EditPostTitleDialogViewModel(PostTitle);
+			if (State != LoadState.Loaded)
+			{
+				return;
+			}
+
+			EditPostTitleDialogViewModel editPostTitleDialogViewModel =
+				_viewModelFactory.Create<EditPostTitleDialogViewModel>(PostTitle);
 			bool confirmed = await _dialogService.ShowFormAsync(editPostTitleDialogViewModel, ct);
 			if (!confirmed)
 			{
@@ -110,6 +119,25 @@
 			}
 
 			PostTitle = editPostTitleDialogViewModel.PostTitle;
+		}
+
+		[RelayCommand]
+		private async Task EditPostTags(CancellationToken ct)
+		{
+			if (State != LoadState.Loaded)
+			{
+				return;
+			}
+
+			EditPostTagsDialogViewModel dialogViewModel =
+				_viewModelFactory.Create<EditPostTagsDialogViewModel>(_postDetails!.Tags);
+			bool confirmed = await _dialogService.ShowFormAsync(dialogViewModel, ct);
+			if (!confirmed)
+			{
+				return;
+			}
+
+			_logger.LogInformation("Tags modified !");
 		}
 
 		partial void OnPostTitleChanged(string value)
