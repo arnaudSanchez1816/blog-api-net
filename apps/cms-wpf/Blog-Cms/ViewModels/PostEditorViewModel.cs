@@ -1,24 +1,30 @@
 ﻿namespace BlogCms.ViewModels
 {
+    using System.Collections.Immutable;
     using System.Windows;
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
+    using CommunityToolkit.Mvvm.Messaging;
     using Controls.StateContentPresenter;
     using Dialogs;
     using Factory;
     using Http;
     using Http.Clients;
+    using Messages.Messengers;
+    using Messages.Tags;
     using Microsoft.Extensions.Logging;
     using Services.DialogService;
     using Services.WindowService;
 
-    public partial class PostEditorViewModel : WindowViewModel, ICloseGuard
+    public partial class PostEditorViewModel : WindowViewModel, ICloseGuard, IRecipient<TagDeletedMessage>
     {
         private readonly IBlogApiClient _apiClient;
         private readonly IDialogService _dialogService;
         private readonly ILogger<PostEditorViewModel> _logger;
         private readonly IViewModelFactory _viewModelFactory;
+        private readonly IUserSessionMessenger _messenger;
+
         private PostResponse? _postDetails;
 
         public override string Title
@@ -26,6 +32,9 @@
             get => $"Edit : {PostTitle}{(HasUnsavedChanges ? " *" : string.Empty)}";
         }
 
+        [ObservableProperty]
+        private partial ImmutableHashSet<Guid> PostTags { get; set; }
+        
         [ObservableProperty]
         public partial string PostTitle { get; private set; } = string.Empty;
 
@@ -46,9 +55,10 @@
                 {
                     return false;
                 }
-
+                
                 return PostTitle != _postDetails.Title ||
-                       PostBody != _postDetails.Body;
+                       PostBody != _postDetails.Body ||
+                       PostTags.SetEquals(_postDetails.Tags.Select(t => t.Id)) == false;
             }
         }
 
@@ -59,12 +69,14 @@
         public partial LoadState State { get; private set; }
 
         public PostEditorViewModel(Guid id, IBlogApiClient apiClient, ILogger<PostEditorViewModel> logger,
-            IDialogService dialogService, IViewModelFactory viewModelFactory)
+            IDialogService dialogService, IViewModelFactory viewModelFactory, IUserSessionMessenger messenger)
         {
             _apiClient = apiClient;
             _logger = logger;
             _dialogService = dialogService;
             _viewModelFactory = viewModelFactory;
+            _messenger = messenger;
+            PostTags = [];
             LoadPostDetailsCommand.Execute(id);
         }
 
@@ -93,6 +105,10 @@
                 PostBody = _postDetails.Body;
                 ReadingTime = _postDetails.ReadingTime;
                 PublicationDate = _postDetails.PublishedAt;
+                PostTags = _postDetails.Tags.Select(t => t.Id).ToImmutableHashSet();
+
+                // We register here to make sure that the post details is always not null in our handler
+                _messenger.RegisterAll(this);
             }
         }
 
@@ -130,14 +146,14 @@
             }
 
             EditPostTagsDialogViewModel dialogViewModel =
-                _viewModelFactory.Create<EditPostTagsDialogViewModel>(_postDetails!.Tags);
+                _viewModelFactory.Create<EditPostTagsDialogViewModel>(PostTags);
             bool confirmed = await _dialogService.ShowFormAsync(dialogViewModel, ct);
             if (!confirmed)
             {
                 return;
             }
 
-            _logger.LogInformation("Tags modified !");
+            PostTags = dialogViewModel.SelectedTags.Select(t => t.Id).ToImmutableHashSet();
         }
 
         partial void OnPostTitleChanged(string value)
@@ -150,11 +166,29 @@
             OnDirtyStateChanged();
         }
 
+        partial void OnPostTagsChanged(ImmutableHashSet<Guid> value)
+        {
+            OnDirtyStateChanged();
+        }
+
         private void OnDirtyStateChanged()
         {
             OnPropertyChanged(nameof(HasUnsavedChanges));
             OnPropertyChanged(nameof(Title));
             SavePostCommand.NotifyCanExecuteChanged();
+        }
+
+        public void Receive(TagDeletedMessage message)
+        {
+            Guid deletedTagId = message.Tag.Id;
+            PostTags = PostTags.Remove(deletedTagId);
+            _postDetails = _postDetails! with { Tags = _postDetails.Tags.Where(t => t.Id != deletedTagId).ToList() };
+        }
+
+        public override void Dispose()
+        {
+            _messenger.UnregisterAll(this);
+            base.Dispose();
         }
     }
 }
