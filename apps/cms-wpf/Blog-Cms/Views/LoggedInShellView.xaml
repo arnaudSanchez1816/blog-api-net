@@ -5,8 +5,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:BlogCms.ViewModels"
-             xmlns:views="clr-namespace:BlogCms.Views"
-             xmlns:componentViews="clr-namespace:BlogCms.Views.Components"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:LoggedInShellViewModel}">

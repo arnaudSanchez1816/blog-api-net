@@ -1,6 +1,6 @@
 ﻿namespace BlogCms.Messages.Tags
 {
-	using BlogApi.Contracts.V1.Responses;
+    using BlogApi.Contracts.V1.Responses;
 
-	public sealed record TagCreatedMessage(TagResponse Tag);
+    public sealed record TagCreatedMessage(TagResponse Tag);
 }

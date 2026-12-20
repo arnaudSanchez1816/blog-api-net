@@ -1,11 +1,11 @@
 ﻿namespace BlogCms.ViewModels
 {
-	using CommunityToolkit.Mvvm.ComponentModel;
+    using CommunityToolkit.Mvvm.ComponentModel;
 
-	public abstract class ViewModelBase : ObservableObject, IDisposable
-	{
-		public virtual void Dispose()
-		{
-		}
-	}
+    public abstract class ViewModelBase : ObservableObject, IDisposable
+    {
+        public virtual void Dispose()
+        {
+        }
+    }
 }

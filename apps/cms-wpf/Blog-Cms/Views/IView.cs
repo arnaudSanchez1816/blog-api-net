@@ -1,9 +1,9 @@
 ﻿namespace BlogCms.Views
 {
-	using ViewModels;
+    using ViewModels;
 
-	public interface IView<out TViewModel> where TViewModel : ViewModelBase
-	{
-		TViewModel? ViewModel { get; }
-	}
+    public interface IView<out TViewModel> where TViewModel : ViewModelBase
+    {
+        TViewModel? ViewModel { get; }
+    }
 }

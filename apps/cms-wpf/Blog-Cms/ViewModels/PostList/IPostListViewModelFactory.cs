@@ -1,10 +1,10 @@
 ﻿namespace BlogCms.Factories
 {
-	using ViewModels.PostList;
+    using ViewModels.PostList;
 
-	public interface IPostListViewModelFactory
-	{
-		PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate, OpenPostDelegate openPostDelegate,
-			PostListOptions? options = null);
-	}
+    public interface IPostListViewModelFactory
+    {
+        PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate, OpenPostDelegate openPostDelegate,
+            PostListOptions? options = null);
+    }
 }

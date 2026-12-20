@@ -1,7 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
-
-	public class StartupViewModel : ViewModelBase
-	{
-	}
+    public class StartupViewModel : ViewModelBase
+    {
+    }
 }

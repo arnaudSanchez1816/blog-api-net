@@ -16,8 +16,7 @@
     <Grid>
         <ContentPresenter Content="{Binding LoggedInStatusViewModel}"
                           Margin="20 10" />
-        <ui:ContentDialogHost x:Name="RootDialogHost" IsTabStop="False">
-        </ui:ContentDialogHost>
+        <ui:ContentDialogHost x:Name="RootDialogHost" IsTabStop="False" />
         <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
     </Grid>
 </Window>

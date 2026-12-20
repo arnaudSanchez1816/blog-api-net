@@ -1,6 +1,6 @@
 ﻿namespace BlogCms.Http
 {
-	using System.Net;
+    using System.Net;
 
-	public class ApiCookieContainer : CookieContainer;
+    public class ApiCookieContainer : CookieContainer;
 }

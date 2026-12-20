@@ -1,4 +1,4 @@
 ﻿namespace BlogCms.Stores.RefreshToken
 {
-	public record RefreshTokenData(string Value, DateTime ExpiresAt);
+    public record RefreshTokenData(string Value, DateTime ExpiresAt);
 }

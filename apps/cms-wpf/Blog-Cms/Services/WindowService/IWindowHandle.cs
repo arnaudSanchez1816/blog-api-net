@@ -1,18 +1,18 @@
 ﻿namespace BlogCms.Services.WindowService
 {
-	using ViewModels;
+    using ViewModels;
 
-	public delegate void OnWindowClosedEventHandler(object sender);
+    public delegate void OnWindowClosedEventHandler(object sender);
 
-	public interface IWindowHandle
-	{
-		bool HasUnsavedChanges { get; }
-		WindowViewModel ViewModel { get; }
-		bool IsClosed { get; }
+    public interface IWindowHandle
+    {
+        bool HasUnsavedChanges { get; }
+        WindowViewModel ViewModel { get; }
+        bool IsClosed { get; }
 
-		event OnWindowClosedEventHandler? Closed;
+        event OnWindowClosedEventHandler? Closed;
 
-		void Activate();
-		void Close(bool ignoreChanges = false);
-	}
+        void Activate();
+        void Close(bool ignoreChanges = false);
+    }
 }

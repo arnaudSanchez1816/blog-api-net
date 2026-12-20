@@ -1,8 +1,8 @@
 ﻿namespace BlogCms.Models
 {
-	public record LoginRequest
-	{
-		public required string Email { get; init; }
-		public required string Password { get; init; }
-	}
+    public record LoginRequest
+    {
+        public required string Email { get; init; }
+        public required string Password { get; init; }
+    }
 }
