@@ -1,8 +1,10 @@
 using AwesomeAssertions;
+using BlogApi.Data;
 using BlogApi.Domain;
 using BlogApi.Exceptions;
 using BlogApi.Repositories.Tags;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlogApi.Integration.Repositories;
 
@@ -260,6 +262,48 @@ public class TagsRepositoryTests : IntegrationTestBase
 
         Tag? tagDeleted = await _tagsRepository.GetTagBySlug(tag.Slug, TestContext.Current.CancellationToken);
         tagDeleted.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task DeleteTag_RemovesTagFromPosts_WithoutDeletingPosts()
+    {
+        // Arrange
+        DataContext context = GetRequiredService<DataContext>();
+        BlogUser author = new BlogUser
+        {
+            UserName = "author@example.com",
+            Email = "author@example.com",
+            DisplayName = "Author"
+        };
+        context.Users.Add(author);
+        Tag tagToDelete = new Tag { Name = "Dotnet", Slug = "dotnet" };
+        Tag tagToKeep = new Tag { Name = "Docker", Slug = "docker" };
+        Post post = new Post { Title = "Post", Slug = "post", AuthorId = author.Id };
+        post.Tags.Add(tagToDelete);
+        post.Tags.Add(tagToKeep);
+        context.Posts.Add(post);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // Act
+        // Delete from a fresh scope where the post is not tracked: EF does not know about the post_tag
+        // join rows there, so removing them is entirely up to the database's ON DELETE CASCADE.
+        await using (AsyncServiceScope deleteScope = Factory.Services.CreateAsyncScope())
+        {
+            ITagsRepository tagsRepository = deleteScope.ServiceProvider.GetRequiredService<ITagsRepository>();
+            Tag? tag = await tagsRepository.GetTagById(tagToDelete.Id, TestContext.Current.CancellationToken);
+            tag.Should().NotBeNull();
+            await tagsRepository.DeleteTag(tag, TestContext.Current.CancellationToken);
+        }
+
+        // Assert
+        // Read back from another fresh scope so the result comes from the database, not the change tracker.
+        await using AsyncServiceScope assertScope = Factory.Services.CreateAsyncScope();
+        DataContext assertContext = assertScope.ServiceProvider.GetRequiredService<DataContext>();
+        Post? foundPost = await assertContext.Posts
+            .Include(p => p.Tags)
+            .SingleOrDefaultAsync(p => p.Id == post.Id, TestContext.Current.CancellationToken);
+        foundPost.Should().NotBeNull();
+        foundPost.Tags.Should().ContainSingle().Which.Id.Should().Be(tagToKeep.Id);
     }
 
     [Fact]
