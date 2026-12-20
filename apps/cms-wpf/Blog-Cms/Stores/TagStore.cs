@@ -101,6 +101,7 @@
                 if (tag.Slug == slug)
                 {
                     _tags.RemoveAt(i);
+                    _messenger.Send(new TagDeletedMessage(tag));
                     break;
                 }
             }
