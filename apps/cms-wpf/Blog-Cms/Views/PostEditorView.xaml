@@ -7,6 +7,8 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:BlogCms.ViewModels"
              xmlns:scp="clr-namespace:BlogCms.Controls.StateContentPresenter"
+             xmlns:b="clr-namespace:BlogCms.Bindings"
+             xmlns:dp="clr-namespace:BlogCms.Controls.DualPane"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:PostEditorViewModel}">
@@ -42,12 +44,24 @@
             </Menu>
             <ToolBarTray DockPanel.Dock="Top">
                 <ToolBar>
-                    <ui:Button Icon="{ui:SymbolIcon TextColumnOne24}"
-                               ToolTip="Editor Only" />
-                    <ui:Button Icon="{ui:SymbolIcon PanelLeft24}"
-                               ToolTip="Editor and Preview" />
-                    <ui:Button Icon="{ui:SymbolIcon Image24}"
-                               ToolTip="Preview Only" />
+                    <RadioButton GroupName="PreviewMode"
+                                 ToolTip="Editor Only"
+                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.LeftOnly}, 
+                                    Source={x:Reference EditorDualPane}}">
+                        <ui:SymbolIcon Symbol="TextColumnOne24" />
+                    </RadioButton>
+                    <RadioButton GroupName="PreviewMode"
+                                 ToolTip="Editor and Preview"
+                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.Both}, 
+                                    Source={x:Reference EditorDualPane}}">
+                        <ui:SymbolIcon Symbol="PanelLeft24" />
+                    </RadioButton>
+                    <RadioButton GroupName="PreviewMode"
+                                 ToolTip="Preview Only"
+                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.RightOnly}, 
+                                    Source={x:Reference EditorDualPane}}">
+                        <ui:SymbolIcon Symbol="Image24" />
+                    </RadioButton>
                 </ToolBar>
             </ToolBarTray>
             <StatusBar DockPanel.Dock="Bottom" Padding="0">
@@ -56,47 +70,40 @@
                                Text="Line 1, Char 1" />
                 </StatusBarItem>
             </StatusBar>
-            <Grid DockPanel.Dock="Bottom">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBox Grid.Column="0"
-                         Name="TextBoxPostBody"
-                         TextWrapping="Wrap"
-                         AcceptsReturn="True"
-                         SelectionChanged="TextBoxPostBody_OnSelectionChanged"
-                         TextChanged="TextBoxPostBody_OnTextChanged"
-                         TargetUpdated="TextBoxPostBody_OnTargetUpdated"
-                         VerticalScrollBarVisibility="Visible"
-                         Text="{Binding PostBody, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}" />
-                <GridSplitter Grid.Column="1"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Stretch"
-                              ShowsPreview="True"
-                              Width="5" />
-                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
-                                      Style="{StaticResource Header}" />
-                        <StackPanel Grid.Row="1" Orientation="Horizontal">
-                            <TextBlock Text="{Binding PublicationDate}" />
-                            <TextBlock Text="{Binding ReadingTime}"
-                                       Margin="10 0 0 0" />
-                        </StackPanel>
-                        <md:MarkdownViewer Grid.Row="2"
-                                           Name="MarkdownPreview"
-                                           PreviewMouseWheel="MarkdownPreview_PreviewMouseWheel" />
-                    </Grid>
-                </ScrollViewer>
-
-            </Grid>
+            <dp:DualPane x:Name="EditorDualPane"
+                         DockPanel.Dock="Bottom">
+                <dp:DualPane.LeftContent>
+                    <TextBox Name="TextBoxPostBody"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             SelectionChanged="TextBoxPostBody_OnSelectionChanged"
+                             TextChanged="TextBoxPostBody_OnTextChanged"
+                             TargetUpdated="TextBoxPostBody_OnTargetUpdated"
+                             VerticalScrollBarVisibility="Visible"
+                             Text="{Binding PostBody, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}" />
+                </dp:DualPane.LeftContent>
+                <dp:DualPane.RightContent>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
+                                          Style="{StaticResource Header}" />
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                <TextBlock Text="{Binding PublicationDate}" />
+                                <TextBlock Text="{Binding ReadingTime}"
+                                           Margin="10 0 0 0" />
+                            </StackPanel>
+                            <md:MarkdownViewer Grid.Row="2"
+                                               Name="MarkdownPreview"
+                                               PreviewMouseWheel="MarkdownPreview_PreviewMouseWheel" />
+                        </Grid>
+                    </ScrollViewer>
+                </dp:DualPane.RightContent>
+            </dp:DualPane>
         </DockPanel>
     </scp:StateContentPresenter>
 </UserControl>

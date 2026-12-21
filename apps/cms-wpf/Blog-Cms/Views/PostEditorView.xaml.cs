@@ -6,12 +6,20 @@
     using System.Windows.Input;
     using System.Windows.Media;
     using System.Windows.Threading;
+    using Controls.DualPane;
     using ViewModels;
+
+    public enum PreviewUiState
+    {
+        Editor,
+        EditorAndPreview,
+        Preview
+    }
 
     public partial class PostEditorView : UserControl, IView<PostEditorViewModel>
     {
         private readonly DispatcherTimer _bodyEditDebounceTimer;
-
+        
         public PostEditorViewModel? ViewModel
         {
             get => DataContext as PostEditorViewModel;
