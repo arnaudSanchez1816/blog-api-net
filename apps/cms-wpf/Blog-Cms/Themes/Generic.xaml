@@ -3,5 +3,6 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Blog-Cms;component/Controls/LoadingSpinner/LoadingSpinner.xaml" />
         <ResourceDictionary Source="/Blog-Cms;component/Controls/StateContentPresenter/StateContentPresenter.xaml" />
+        <ResourceDictionary Source="/Blog-Cms;component/Controls/DualPane/DualPane.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
