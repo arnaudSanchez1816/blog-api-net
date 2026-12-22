@@ -4,5 +4,6 @@
         <ResourceDictionary Source="/Blog-Cms;component/Controls/LoadingSpinner/LoadingSpinner.xaml" />
         <ResourceDictionary Source="/Blog-Cms;component/Controls/StateContentPresenter/StateContentPresenter.xaml" />
         <ResourceDictionary Source="/Blog-Cms;component/Controls/DualPane/DualPane.xaml" />
+        <ResourceDictionary Source="/Blog-Cms;component/Controls/EditorSaveStatus/EditorSaveStatus.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
