@@ -61,7 +61,6 @@ public class PostsControllerTests : IntegrationTestBase
     }
 
     #region CreatePostComment
-
     [Fact]
     public async Task CreatePostComment_ReturnsCreatedComment_WhenGivenValidRequest()
     {
@@ -338,11 +337,9 @@ public class PostsControllerTests : IntegrationTestBase
         pd.Title.Should().NotBeNullOrWhiteSpace();
         pd.Errors.Should().ContainKey("Username");
     }
-
     #endregion
 
     #region GetPostCommentsBySlug
-
     [Fact]
     public async Task GetPostCommentsBySlug_ReturnsEmptyList_WhenPostHasNoComments()
     {
@@ -598,11 +595,9 @@ public class PostsControllerTests : IntegrationTestBase
         body.Comments.Should().HaveCount(1);
         body.Metadata.Count.Should().Be(1);
     }
-
     #endregion
 
     #region DeletePost
-
     [Fact]
     public async Task DeletePost_ReturnsDeletedPost_WhenSlugExists()
     {
@@ -794,11 +789,9 @@ public class PostsControllerTests : IntegrationTestBase
         pd.Status.Should().Be(StatusCodes.Status403Forbidden);
         pd.Title.Should().NotBeNullOrWhiteSpace();
     }
-
     #endregion
 
     #region UpdatePost
-
     // ---- UpdatePost ----
 
     [Fact]
@@ -948,6 +941,40 @@ public class PostsControllerTests : IntegrationTestBase
         pd.Should().NotBeNull();
         pd.Status.Should().Be(StatusCodes.Status400BadRequest);
         pd.Errors.Should().ContainKey("Tags[1]");
+    }
+
+    [Fact]
+    public async Task UpdatePost_Returns400_WhenTagsDoesNotExist()
+    {
+        (BlogUser author, string bearerToken) =
+            await RegisterAuthenticatedUserWithPermissions([Permissions.Posts.Update]);
+        Post post = new Post
+        {
+            Title = "Original Title",
+            Slug = "original-title",
+            AuthorId = author.Id
+        };
+        Tag tag = new Tag()
+        {
+            Name = "Wpf",
+            Slug = "wpf"
+        };
+        await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
+        await _tagsRepository.AddTag(tag, TestContext.Current.CancellationToken);
+
+        UpdatePostRequest request = new UpdatePostRequest { Tags = [tag.Id.ToString()] };
+
+        HttpResponseMessage response = await HttpClient.PutWithBearerAsJsonAsync($"api/v1.0/posts/{post.Slug}",
+            request,
+            bearerToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ValidationProblemDetails? pd =
+            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+        pd.Should().NotBeNull();
+        pd.Status.Should().Be(StatusCodes.Status400BadRequest);
+        pd.Errors.Should().ContainKey("Tags[0]");
     }
 
     [Fact]
@@ -1326,11 +1353,9 @@ public class PostsControllerTests : IntegrationTestBase
 
         slugs.Should().OnlyHaveUniqueItems();
     }
-
     #endregion
 
     #region CreatePost
-
     [Fact]
     public async Task CreatePost_ReturnsCreatedPost_WhenGivenValidTitle()
     {
@@ -1527,11 +1552,9 @@ public class PostsControllerTests : IntegrationTestBase
 
         slugs.Should().OnlyHaveUniqueItems();
     }
-
     #endregion
 
     #region GetBySlug
-
     // ---- GetBySlug ----
 
     [Fact]
@@ -1778,11 +1801,9 @@ public class PostsControllerTests : IntegrationTestBase
         body.Author.Name.Should().Be(_author.DisplayName);
         body.Tags.Should().BeEmpty();
     }
-
     #endregion
-    
+
     #region GetById
-    
     [Fact]
     public async Task GetById_ReturnsPost_WhenPostExists()
     {
@@ -1924,7 +1945,7 @@ public class PostsControllerTests : IntegrationTestBase
         pd.Title.Should().NotBeNullOrWhiteSpace();
         pd.Errors.Should().ContainKey("id");
     }
-    
+
     [Fact]
     public async Task GetById_Returns400_WhenUsingASlug()
     {
@@ -1936,7 +1957,7 @@ public class PostsControllerTests : IntegrationTestBase
             AuthorId = _author.Id
         };
         await _postsRepository.AddPost(post, TestContext.Current.CancellationToken);
-        
+
         HttpResponseMessage response =
             await HttpClient.GetAsync($"api/v1.0/posts/id/{post.Slug}", TestContext.Current.CancellationToken);
 
@@ -2051,11 +2072,9 @@ public class PostsControllerTests : IntegrationTestBase
         body.Author.Name.Should().Be(_author.DisplayName);
         body.Tags.Should().BeEmpty();
     }
-
     #endregion
 
     #region GetPosts
-
     [Fact]
     public async Task GetPosts_ReturnsEmpty_WhenNoPostsExist()
     {
@@ -2373,6 +2392,7 @@ public class PostsControllerTests : IntegrationTestBase
         body.Posts.Should().HaveCount(1);
         body.Posts.Should().Contain(p => p.Slug == "draft-post");
     }
+
     [Fact]
     public async Task GetPosts_IncludesUnpublishedPosts_WhenIncludeUnpublishedParamIsTrue()
     {
@@ -2476,6 +2496,5 @@ public class PostsControllerTests : IntegrationTestBase
         pd.Status.Should().Be(StatusCodes.Status403Forbidden);
         pd.Title.Should().NotBeNullOrWhiteSpace();
     }
-
     #endregion
 }

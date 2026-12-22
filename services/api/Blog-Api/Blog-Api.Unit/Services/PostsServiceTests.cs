@@ -13,6 +13,8 @@ using Moq;
 
 namespace BlogApi.Unit.Services;
 
+using Results;
+
 public class PostsServiceTests : IDisposable
 {
     private readonly Mock<ICommentsService> _commentsService;
@@ -371,6 +373,35 @@ public class PostsServiceTests : IDisposable
         post.Tags.Should().BeEquivalentTo(new[] { originalTag });
         _tagsService.Verify(x => x.GetAllTags(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdatePost_Failure_WhenTagsDoNotExists()
+    {
+        Post post = CreatePost();
+        Tag originalTag = new Tag { Name = "Old tag", Slug = "old-tag" };
+        post.Tags.Add(originalTag);
+
+        List<string> tagsToFind = ["unknown-1", "valid", "unknown-2"];
+        UpdatePostRequest request = new UpdatePostRequest { Tags = tagsToFind };
+        _tagsService.Setup(x => x.GetAllTags(tagsToFind, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                new Tag
+                {
+                    Name = "Valid",
+                    Slug = "valid"
+                }
+            ]);
+
+        Result result = await _postsService.UpdatePost(post, request, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().HaveCount(2);
+        result.Errors.Should().ContainSingle(error => error.Type == ErrorType.Validation && error.Field == "Tags[0]");
+        result.Errors.Should().ContainSingle(error => error.Type == ErrorType.Validation && error.Field == "Tags[2]");
+        post.Tags.Should().BeEquivalentTo(new[] { originalTag });
+        _tagsService.Verify(x => x.GetAllTags(tagsToFind, It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

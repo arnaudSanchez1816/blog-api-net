@@ -11,6 +11,8 @@ using BlogApi.Utils;
 
 namespace BlogApi.Services.Posts;
 
+using Results;
+
 public class PostsService : IPostsService
 {
     private const int DescriptionWordCount = 50;
@@ -91,8 +93,32 @@ public class PostsService : IPostsService
         return newPost;
     }
 
-    public async Task UpdatePost(Post post, UpdatePostRequest updatePostDto, CancellationToken ct = default)
+    public async Task<Result> UpdatePost(Post post, UpdatePostRequest updatePostDto, CancellationToken ct = default)
     {
+        IReadOnlyCollection<string>? tagSlugs = updatePostDto.Tags;
+        if (tagSlugs is not null)
+        {
+            // Replace tags
+            List<Tag> tags = await _tagsService.GetAllTags(tagSlugs, ct);
+            if (tags.Count != tagSlugs.Count)
+            {
+                // We did not find every tag, some of the requested tags must not exist then.
+                HashSet<string> found = tags.Select(t => t.Slug).ToHashSet();
+                List<Error> tagErrors = tagSlugs.Select((slug, i) => (i, slug))
+                    .Where(x => found.Contains(x.slug) == false)
+                    .Select(tuple => TagErrors.NotFound(tuple.i, tuple.slug))
+                    .ToList();
+
+                return Result.Failure(tagErrors);
+            }
+
+            post.Tags.Clear();
+            foreach (Tag tag in tags)
+            {
+                post.Tags.Add(tag);
+            }
+        }
+
         string? body = updatePostDto.Body;
         if (body is not null && body != post.Body)
         {
@@ -108,18 +134,6 @@ public class PostsService : IPostsService
         {
             post.Title = title;
             post.Slug = await GenerateUniqueSlugAsync(title, ct);
-        }
-
-        IReadOnlyCollection<string>? tagSlugs = updatePostDto.Tags;
-        if (tagSlugs is not null)
-        {
-            // Replace tags
-            List<Tag> tags = await _tagsService.GetAllTags(tagSlugs, ct);
-            post.Tags.Clear();
-            foreach (Tag tag in tags)
-            {
-                post.Tags.Add(tag);
-            }
         }
 
         bool? isPublished = updatePostDto.IsPublished;
@@ -150,6 +164,8 @@ public class PostsService : IPostsService
                 post.Slug = await GenerateUniqueSlugAsync(title!, ct);
             }
         }
+
+        return Result.Success();
     }
 
     public async Task DeletePost(Post post, CancellationToken ct = default)

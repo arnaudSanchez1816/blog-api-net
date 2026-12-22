@@ -19,6 +19,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BlogApi.Controllers.V1;
 
+using Results;
+
 [ApiVersion(1)]
 [ApiController]
 [Route(ApiRoutes.Posts.Base)]
@@ -78,7 +80,7 @@ public class PostsController : ControllerBase
 
         return Ok(GetPostsResponse.Create(result.Posts, result.TotalCount, filterQuery, paginationQuery));
     }
-    
+
     /// <summary>
     /// Get a post by its id.
     /// </summary>
@@ -120,7 +122,7 @@ public class PostsController : ControllerBase
 
         return Ok(post.ToPostResponse());
     }
-    
+
     /// <summary>
     /// Get a post by its slug.
     /// </summary>
@@ -160,7 +162,6 @@ public class PostsController : ControllerBase
                 return Forbid();
             }
         }
-
 
         return Ok(post.ToPostResponse());
     }
@@ -214,7 +215,11 @@ public class PostsController : ControllerBase
             return Forbid();
         }
 
-        await _postsService.UpdatePost(post, request, ct);
+        Result result = await _postsService.UpdatePost(post, request, ct);
+        if (result.IsSuccess == false)
+        {
+            return this.ToProblem(result);
+        }
 
         return Ok(post.ToPostResponse());
     }
