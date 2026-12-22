@@ -2,6 +2,7 @@
 {
     using System.Windows;
     using DialogService;
+    using Settings;
     using ViewModels;
     using ViewModels.Factory;
     using Views.Windows;
@@ -9,8 +10,8 @@
     public class WindowService : IWindowService, IDisposable
     {
         private readonly List<IWindowHandle> _activeWindows;
-        private readonly IViewModelFactory _viewModelFactory;
         private readonly IDialogServiceFactory _dialogServiceFactory;
+        private readonly IViewModelFactory _viewModelFactory;
 
         public IEnumerable<IWindowHandle> OpenedWindows
         {
@@ -51,6 +52,13 @@
                 IWindowHandle window = (IWindowHandle)sender;
                 _activeWindows.Remove(window);
             };
+
+            WindowSettings windowSettings = windowViewModel.WindowSettings;
+            hostWindow.Width = windowSettings.Width;
+            hostWindow.Height = windowSettings.Height;
+            hostWindow.WindowState = windowSettings.State;
+            hostWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
             hostWindow.Show();
             return handle;
         }
