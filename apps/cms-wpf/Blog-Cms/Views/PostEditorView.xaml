@@ -9,6 +9,7 @@
              xmlns:scp="clr-namespace:BlogCms.Controls.StateContentPresenter"
              xmlns:b="clr-namespace:BlogCms.Bindings"
              xmlns:dp="clr-namespace:BlogCms.Controls.DualPane"
+             xmlns:editorSaveStatus="clr-namespace:BlogCms.Controls.EditorSaveStatus"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:PostEditorViewModel}">
@@ -64,7 +65,15 @@
                     </RadioButton>
                 </ToolBar>
             </ToolBarTray>
-            <StatusBar DockPanel.Dock="Bottom" Padding="0">
+            <StatusBar DockPanel.Dock="Bottom" Padding="10 0">
+                <StatusBarItem DockPanel.Dock="Right">
+                    <editorSaveStatus:EditorSaveStatus
+                        IsSaving="{Binding SavePostCommand.IsRunning}"
+                        HasUnsavedChanges="{Binding HasUnsavedChanges}"
+                        LastSavedAt="{Binding LastSavedAt}"
+                        ErrorMessage="{Binding LastSaveErrorLabel}"
+                        ErrorDetails="{Binding LastSaveError.Message}" />
+                </StatusBarItem>
                 <StatusBarItem>
                     <TextBlock Name="TextBlockCursorPosition"
                                Text="Line 1, Char 1" />

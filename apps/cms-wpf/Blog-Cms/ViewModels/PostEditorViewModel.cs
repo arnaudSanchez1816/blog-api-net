@@ -9,6 +9,7 @@
     using CommunityToolkit.Mvvm.Messaging;
     using Controls.StateContentPresenter;
     using Dialogs;
+    using Extensions;
     using Factory;
     using Http;
     using Messages.Messengers;
@@ -36,6 +37,24 @@
         {
             get => $"Edit : {PostTitle}{(HasUnsavedChanges ? " *" : string.Empty)}";
         }
+
+        /// <summary>
+        /// When the last successful save completed. Null if nothing was saved since the editor opened.
+        /// </summary>
+        [ObservableProperty]
+        public partial DateTimeOffset? LastSavedAt { get; private set; }
+
+        /// <summary>
+        /// Short message describing the error.
+        /// </summary>
+        [ObservableProperty]
+        public partial string? LastSaveErrorLabel { get; private set; }
+
+        /// <summary>
+        /// Error of the last save attempt. Cleared on the next successful save only.
+        /// </summary>
+        [ObservableProperty]
+        public partial ApiError? LastSaveError { get; private set; }
 
         [ObservableProperty]
         private partial ImmutableHashSet<Guid> PostTags { get; set; }
@@ -130,34 +149,78 @@
         [RelayCommand(CanExecute = nameof(CanSave))]
         private async Task SavePost(CancellationToken ct)
         {
-            ApiResult result = await _tagStore.LoadAsync(ct: ct);
-            if (!result.IsSuccess)
+            PostResponse baseline = _postDetails!;
+
+            // Only send what changed
+            List<string>? tagSlugs = null;
+            if (!PostTags.SetEquals(baseline.Tags.Select(t => t.Id)))
             {
-                _logger.LogError(result.Error.Message);
+                ApiResult<List<string>> tagSlugsResult = await ResolveTagSlugsAsync(PostTags, ct);
+                if (!tagSlugsResult.IsSuccess)
+                {
+                    OnSaveFailed(tagSlugsResult.Error);
+                    return;
+                }
+
+                tagSlugs = tagSlugsResult.Value;
+            }
+
+            UpdatePostRequest request = new UpdatePostRequest
+            {
+                Title = PostTitle != baseline.Title ? PostTitle : null,
+                Body = PostBody != baseline.Body ? PostBody : null,
+                Tags = tagSlugs
+            };
+
+            ApiResult<PostResponse> saveResult = await _postStore.UpdateAsync(baseline.Slug, request, ct);
+            if (!saveResult.IsSuccess)
+            {
+                OnSaveFailed(saveResult.Error);
                 return;
             }
 
-            ApiResult<PostResponse> saveResult = await _postStore.UpdateAsync(_postDetails!.Slug,
-                new UpdatePostRequest
+            // Update post details but not PostTitle or PostBody in case the user has modified them during the save operation
+            _postDetails = saveResult.Value;
+            ReadingTime = _postDetails.ReadingTime;
+            PublicationDate = _postDetails.PublishedAt;
+            LastSavedAt = DateTimeOffset.Now;
+            LastSaveError = null;
+            LastSaveErrorLabel = null;
+            OnDirtyStateChanged();
+        }
+
+        private async Task<ApiResult<List<string>>> ResolveTagSlugsAsync(IReadOnlySet<Guid> tagIds,
+            CancellationToken ct)
+        {
+            ApiResult loadResult = await _tagStore.LoadAsync(ct: ct);
+            if (!loadResult.IsSuccess)
+            {
+                return loadResult.Error;
+            }
+
+            List<string> slugs = _tagStore.Tags.Where(t => tagIds.Contains(t.Id)).Select(t => t.Slug).ToList();
+            if (slugs.Count != tagIds.Count)
+            {
+                // A selected tag is missing from the store. Fail rather than silently dropping it from the post.
+                return new ApiError
                 {
-                    Body = PostBody,
-                    Title = PostTitle,
-                    Tags = _tagStore.Tags.Where(t => PostTags.Contains(t.Id))
-                        .Select(t => t.Slug)
-                        .ToList()
-                },
-                ct);
-            if (saveResult.IsSuccess)
-            {
-                _postDetails = saveResult.Value;
-                _notificationService.ShowSuccess("Saved", string.Empty, TimeSpan.FromSeconds(1));
-                OnDirtyStateChanged();
+                    Kind = ApiErrorKind.Unexpected,
+                    Message = "Some selected tags no longer exist. Review the post tags and retry."
+                };
             }
-            else
-            {
-                _notificationService.ShowError("Save failed", "Please retry.", TimeSpan.FromSeconds(3));
-                _logger.LogError(saveResult.Error.Message);
-            }
+
+            return slugs;
+        }
+
+        private void OnSaveFailed(ApiError error)
+        {
+            LastSaveError = error;
+            LastSaveErrorLabel = error.Kind.ToShortLabel();
+            _logger.LogError("Failed to save post {PostId}: {ErrorKind} {Message}",
+                _postDetails!.Id,
+                error.Kind,
+                error.Message);
+            _notificationService.ShowError("Save failed", error.Message ?? "Please retry.", TimeSpan.FromSeconds(3));
         }
 
         [RelayCommand]
