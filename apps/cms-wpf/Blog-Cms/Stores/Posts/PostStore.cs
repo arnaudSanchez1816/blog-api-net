@@ -11,8 +11,8 @@
 
     public class PostStore : IPostStore
     {
-        private readonly IUserSessionMessenger _messenger;
         private readonly IBlogApiClient _apiClient;
+        private readonly IUserSessionMessenger _messenger;
 
         public PostStore(IBlogApiClient apiClient, IUserSessionMessenger messenger)
         {
@@ -31,6 +31,11 @@
             PaginationQuery? pagination = null, CancellationToken ct = default)
         {
             return await _apiClient.GetOwnedPostsAsync(filter, pagination, ct);
+        }
+
+        public async Task<ApiResult<PostResponse>> GetPostAsync(Guid id, CancellationToken ct = default)
+        {
+            return await _apiClient.GetPostAsync(id, ct);
         }
 
         public async Task<ApiResult<PostResponse>> GetPostAsync(string slug, CancellationToken ct = default)

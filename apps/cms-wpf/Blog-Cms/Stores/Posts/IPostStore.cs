@@ -13,6 +13,7 @@
         Task<ApiResult<GetPostsResponse>> GetMyPostsAsync(GetPostsFilterQuery? filter = null,
             PaginationQuery? pagination = null, CancellationToken ct = default);
 
+        Task<ApiResult<PostResponse>> GetPostAsync(Guid id, CancellationToken ct = default);
         Task<ApiResult<PostResponse>> GetPostAsync(string slug, CancellationToken ct = default);
 
         Task<ApiResult<PostResponse>> CreateAsync(CreatePostRequest request, CancellationToken ct = default);
