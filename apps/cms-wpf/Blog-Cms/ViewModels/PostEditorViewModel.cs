@@ -2,6 +2,7 @@
 {
     using System.Collections.Immutable;
     using System.Windows;
+    using BlogApi.Contracts.V1.Requests;
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
@@ -10,20 +11,24 @@
     using Dialogs;
     using Factory;
     using Http;
-    using Http.Clients;
     using Messages.Messengers;
     using Messages.Tags;
     using Microsoft.Extensions.Logging;
     using Services.DialogService;
+    using Services.NotificationService;
     using Services.WindowService;
+    using Stores;
+    using Stores.Posts;
 
     public partial class PostEditorViewModel : WindowViewModel, ICloseGuard, IRecipient<TagDeletedMessage>
     {
-        private readonly IBlogApiClient _apiClient;
         private readonly IDialogService _dialogService;
         private readonly ILogger<PostEditorViewModel> _logger;
-        private readonly IViewModelFactory _viewModelFactory;
         private readonly IUserSessionMessenger _messenger;
+        private readonly INotificationService _notificationService;
+        private readonly IPostStore _postStore;
+        private readonly ITagStore _tagStore;
+        private readonly IViewModelFactory _viewModelFactory;
 
         private PostResponse? _postDetails;
 
@@ -34,7 +39,7 @@
 
         [ObservableProperty]
         private partial ImmutableHashSet<Guid> PostTags { get; set; }
-        
+
         [ObservableProperty]
         public partial string PostTitle { get; private set; } = string.Empty;
 
@@ -55,10 +60,10 @@
                 {
                     return false;
                 }
-                
+
                 return PostTitle != _postDetails.Title ||
                        PostBody != _postDetails.Body ||
-                       PostTags.SetEquals(_postDetails.Tags.Select(t => t.Id)) == false;
+                       !PostTags.SetEquals(_postDetails.Tags.Select(t => t.Id));
             }
         }
 
@@ -68,14 +73,17 @@
         [ObservableProperty]
         public partial LoadState State { get; private set; }
 
-        public PostEditorViewModel(Guid id, IBlogApiClient apiClient, ILogger<PostEditorViewModel> logger,
-            IDialogService dialogService, IViewModelFactory viewModelFactory, IUserSessionMessenger messenger)
+        public PostEditorViewModel(Guid id, ILogger<PostEditorViewModel> logger,
+            IDialogService dialogService, IViewModelFactory viewModelFactory, IUserSessionMessenger messenger,
+            IPostStore postStore, ITagStore tagStore, INotificationService notificationService)
         {
-            _apiClient = apiClient;
             _logger = logger;
             _dialogService = dialogService;
             _viewModelFactory = viewModelFactory;
             _messenger = messenger;
+            _postStore = postStore;
+            _tagStore = tagStore;
+            _notificationService = notificationService;
             PostTags = [];
             LoadPostDetailsCommand.Execute(id);
         }
@@ -86,13 +94,20 @@
             return Task.FromResult(result == MessageBoxResult.OK);
         }
 
+        public void Receive(TagDeletedMessage message)
+        {
+            Guid deletedTagId = message.Tag.Id;
+            PostTags = PostTags.Remove(deletedTagId);
+            _postDetails = _postDetails! with { Tags = _postDetails.Tags.Where(t => t.Id != deletedTagId).ToList() };
+        }
+
         [RelayCommand]
         private async Task LoadPostDetails(Guid id, CancellationToken ct)
         {
             State = LoadState.Loading;
             ErrorMessage = null;
-            ApiResult<PostResponse> result = await _apiClient.GetPostAsync(id, ct);
-            if (result.IsSuccess == false)
+            ApiResult<PostResponse> result = await _postStore.GetPostAsync(id, ct);
+            if (!result.IsSuccess)
             {
                 State = LoadState.Error;
                 ErrorMessage = result.Error.Message;
@@ -112,10 +127,37 @@
             }
         }
 
-        [RelayCommand(CanExecute = nameof(HasUnsavedChanges))]
+        [RelayCommand(CanExecute = nameof(CanSave))]
         private async Task SavePost(CancellationToken ct)
         {
-            _logger.LogInformation("Saved !");
+            ApiResult result = await _tagStore.LoadAsync(ct: ct);
+            if (!result.IsSuccess)
+            {
+                _logger.LogError(result.Error.Message);
+                return;
+            }
+
+            ApiResult<PostResponse> saveResult = await _postStore.UpdateAsync(_postDetails!.Slug,
+                new UpdatePostRequest
+                {
+                    Body = PostBody,
+                    Title = PostTitle,
+                    Tags = _tagStore.Tags.Where(t => PostTags.Contains(t.Id))
+                        .Select(t => t.Slug)
+                        .ToList()
+                },
+                ct);
+            if (saveResult.IsSuccess)
+            {
+                _postDetails = saveResult.Value;
+                _notificationService.ShowSuccess("Saved", string.Empty, TimeSpan.FromSeconds(1));
+                OnDirtyStateChanged();
+            }
+            else
+            {
+                _notificationService.ShowError("Save failed", "Please retry.", TimeSpan.FromSeconds(3));
+                _logger.LogError(saveResult.Error.Message);
+            }
         }
 
         [RelayCommand]
@@ -156,6 +198,11 @@
             PostTags = dialogViewModel.SelectedTags.Select(t => t.Id).ToImmutableHashSet();
         }
 
+        private bool CanSave()
+        {
+            return HasUnsavedChanges && State == LoadState.Loaded;
+        }
+
         partial void OnPostTitleChanged(string value)
         {
             OnDirtyStateChanged();
@@ -176,13 +223,6 @@
             OnPropertyChanged(nameof(HasUnsavedChanges));
             OnPropertyChanged(nameof(Title));
             SavePostCommand.NotifyCanExecuteChanged();
-        }
-
-        public void Receive(TagDeletedMessage message)
-        {
-            Guid deletedTagId = message.Tag.Id;
-            PostTags = PostTags.Remove(deletedTagId);
-            _postDetails = _postDetails! with { Tags = _postDetails.Tags.Where(t => t.Id != deletedTagId).ToList() };
         }
 
         public override void Dispose()
