@@ -3,6 +3,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using Providers;
     using Services.DialogService;
+    using Services.NotificationService;
 
     public class ViewModelFactory : IViewModelFactory
     {
@@ -18,11 +19,12 @@
             return ActivatorUtilities.CreateInstance<TViewModel>(_serviceProvider, parameters);
         }
 
-        public TViewModel CreateForWindow<TViewModel>(IDialogService dialogService, params object[] parameters)
-            where TViewModel : ViewModelBase
+        public TViewModel CreateForWindow<TViewModel>(IDialogService dialogService,
+            INotificationService notificationService, params object[] parameters)
+            where TViewModel : WindowViewModel
         {
             return ActivatorUtilities.CreateInstance<TViewModel>(
-                new WindowServiceProvider(_serviceProvider, dialogService),
+                new WindowServiceProvider(_serviceProvider, dialogService, notificationService),
                 parameters);
         }
     }

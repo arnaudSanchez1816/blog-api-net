@@ -10,6 +10,7 @@
         {
             services.AddSingleton<ISnackbarService, SnackbarService>();
             services.AddSingleton<INotificationService, SnackbarNotificationService>();
+            services.AddSingleton<INotificationServiceFactory, NotificationServiceFactory>();
 
             return services;
         }

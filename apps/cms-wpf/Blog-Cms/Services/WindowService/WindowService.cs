@@ -2,6 +2,7 @@
 {
     using System.Windows;
     using DialogService;
+    using NotificationService;
     using Settings;
     using ViewModels;
     using ViewModels.Factory;
@@ -11,6 +12,7 @@
     {
         private readonly List<IWindowHandle> _activeWindows;
         private readonly IDialogServiceFactory _dialogServiceFactory;
+        private readonly INotificationServiceFactory _notificationServiceFactory;
         private readonly IViewModelFactory _viewModelFactory;
 
         public IEnumerable<IWindowHandle> OpenedWindows
@@ -18,11 +20,13 @@
             get => _activeWindows;
         }
 
-        public WindowService(IViewModelFactory viewModelFactory, IDialogServiceFactory dialogServiceFactory)
+        public WindowService(IViewModelFactory viewModelFactory, IDialogServiceFactory dialogServiceFactory,
+            INotificationServiceFactory notificationServiceFactory)
         {
             _activeWindows = new List<IWindowHandle>();
             _viewModelFactory = viewModelFactory;
             _dialogServiceFactory = dialogServiceFactory;
+            _notificationServiceFactory = notificationServiceFactory;
         }
 
         public void Dispose()
@@ -42,7 +46,10 @@
                 Owner = Application.Current.MainWindow
             };
             IDialogService dialogService = _dialogServiceFactory.Create(hostWindow.DialogHost);
-            TViewModel windowViewModel = _viewModelFactory.CreateForWindow<TViewModel>(dialogService, args);
+            INotificationService notificationService =
+                _notificationServiceFactory.CreateSnackbarService(hostWindow.SnackbarPresenter);
+            TViewModel windowViewModel =
+                _viewModelFactory.CreateForWindow<TViewModel>(dialogService, notificationService, args);
             hostWindow.DataContext = windowViewModel;
 
             WindowHandle handle = new WindowHandle(hostWindow, windowViewModel);

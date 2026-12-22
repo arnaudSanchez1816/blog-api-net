@@ -16,5 +16,6 @@
     <Grid>
         <ContentPresenter Content="{Binding}" />
         <ui:ContentDialogHost x:Name="DialogHost" IsTabStop="False" />
+        <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
     </Grid>
 </Window>
