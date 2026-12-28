@@ -70,12 +70,17 @@
 
         public bool IsPublished
         {
-            get => _postDetails?.PublishedAt != null;
+            get => State == LoadState.Loaded && _postDetails?.PublishedAt != null;
         }
 
         public bool IsDraft
         {
-            get => !IsPublished;
+            get => State == LoadState.Loaded && !IsPublished;
+        }
+
+        public bool CanDelete
+        {
+            get => State == LoadState.Loaded;
         }
 
         [ObservableProperty]
@@ -85,6 +90,11 @@
         {
             get
             {
+                if (State != LoadState.Loaded)
+                {
+                    return false;
+                }
+                
                 if (_postDetails == null)
                 {
                     return false;
@@ -100,6 +110,10 @@
         public partial string? ErrorMessage { get; private set; }
 
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(DeletePostCommand),
+            nameof(PublishPostCommand),
+            nameof(HidePostCommand),
+            nameof(SavePostCommand))]
         public partial LoadState State { get; private set; }
 
         public PostEditorViewModel(Guid id, ILogger<PostEditorViewModel> logger,
@@ -271,7 +285,7 @@
             PostTags = dialogViewModel.SelectedTags.Select(t => t.Id).ToImmutableHashSet();
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanDelete))]
         private async Task DeletePost(CancellationToken ct)
         {
             bool confirmed = await _dialogService.ShowConfirmAsync("Delete post?",
