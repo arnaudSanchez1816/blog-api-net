@@ -92,6 +92,12 @@
 
         partial void OnSelectedNavigationItemChanged(NavigationItem? value)
         {
+            // The selection also changes to follow a navigation started elsewhere, the page is already there in that case
+            if (value == null || _navigationService.History.FirstOrDefault()?.GetType() == value.PageViewModel)
+            {
+                return;
+            }
+
             value?.NavigateCallback(_navigationService);
         }
 
