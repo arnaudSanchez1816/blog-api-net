@@ -14,6 +14,8 @@ public static class ValidationInstaller
         });
 
         ValidatorOptions.Global.DisplayNameResolver = CamelCasePropertyNameResolver.ResolvePropertyName;
+        // Error messages are part of the API responses, they must not depend on the culture of the host
+        ValidatorOptions.Global.LanguageManager.Enabled = false;
 
         services.AddValidatorsFromAssemblyContaining<IApiMarker>();
 
