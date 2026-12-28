@@ -1,5 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
+    using System.ComponentModel.DataAnnotations;
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
     using Http;
@@ -14,6 +15,8 @@
         private readonly INotificationService _notificationService;
 
         [ObservableProperty]
+        [Required(ErrorMessage = "Enter your email address.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address, like name@example.com.")]
         public partial string? Email { get; set; }
 
         [ObservableProperty]
@@ -35,6 +38,12 @@
             }
         }
 
+        // Only validate on submit, and hide the error as soon as the user starts fixing it
+        partial void OnEmailChanged(string? value)
+        {
+            ClearErrors(nameof(Email));
+        }
+
         // PasswordBox is passed as a parameter as reference as one way to get the password value if using built int PasswordBox control in other projects.
         [RelayCommand]
         private async Task Login(PasswordBox passwordBox, CancellationToken ct)
@@ -42,20 +51,26 @@
             ErrorMessage = null;
             try
             {
-                if (string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(passwordBox.Password))
+                ValidateAllProperties();
+                if (string.IsNullOrEmpty(passwordBox.Password))
                 {
-                    ErrorMessage = "Email and Password are required.";
+                    ErrorMessage = "Enter your password.";
+                }
+
+                if (HasErrors || ErrorMessage != null)
+                {
                     return;
                 }
 
-                ApiResult result = await _authService.Login(Email, passwordBox.Password, ct);
+                ApiResult result = await _authService.Login(Email!, passwordBox.Password, ct);
                 if (result.IsSuccess == false)
                 {
                     ApiError error = result.Error;
                     ErrorMessage = error.Kind switch
                     {
-                        ApiErrorKind.BadRequest when error.ValidationErrors is { Count: > 0 } validationErrors
-                            => string.Join("\n", validationErrors.Values.SelectMany(m => m)),
+                        // The API validation messages are written for developers, don't show them to the user
+                        ApiErrorKind.BadRequest when error.ValidationErrors is { Count: > 0 }
+                            => "Check your email and password, then try again.",
                         ApiErrorKind.BadRequest => error.Message ?? "Invalid email or password.",
                         ApiErrorKind.TooManyRequests => error.RetryAfter is { } wait
                             ? $"Too many attempts. Try again in {wait.TotalSeconds:0} seconds."

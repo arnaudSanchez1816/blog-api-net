@@ -2,7 +2,7 @@
 {
     using CommunityToolkit.Mvvm.ComponentModel;
 
-    public abstract class ViewModelBase : ObservableObject, IDisposable
+    public abstract class ViewModelBase : ObservableValidator, IDisposable
     {
         public virtual void Dispose()
         {

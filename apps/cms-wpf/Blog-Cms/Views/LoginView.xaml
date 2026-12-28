@@ -24,6 +24,8 @@
                 <StackPanel Style="{StaticResource FormField}">
                     <Label Content="_Email" Target="TextBoxEmail" />
                     <TextBox Name="TextBoxEmail" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxEmail}"
+                               Style="{StaticResource FieldError}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource FormField}">
                     <Label Content="_Password" Target="PasswordBoxPassword" />
