@@ -68,6 +68,16 @@
         [ObservableProperty]
         public partial DateTimeOffset? PublicationDate { get; private set; }
 
+        public bool IsPublished
+        {
+            get => _postDetails?.PublishedAt != null;
+        }
+
+        public bool IsDraft
+        {
+            get => !IsPublished;
+        }
+
         [ObservableProperty]
         public partial int ReadingTime { get; private set; }
 
@@ -261,6 +271,71 @@
             PostTags = dialogViewModel.SelectedTags.Select(t => t.Id).ToImmutableHashSet();
         }
 
+        [RelayCommand(CanExecute = nameof(IsDraft))]
+        private async Task PublishPost(CancellationToken ct)
+        {
+            bool confirmed = await _dialogService.ShowConfirmAsync("Publish post ?",
+                "Are you sure you want to make this post publicly visible ?",
+                "Yes",
+                ct: ct);
+            if (!confirmed)
+            {
+                return;
+            }
+
+            ApiResult result = await TogglePostPublicationStatus(true, ct);
+            if (result.IsSuccess)
+            {
+                _notificationService.ShowSuccess("Success", "Post is now publicly visible");
+            }
+        }
+
+        [RelayCommand(CanExecute = nameof(IsPublished))]
+        private async Task HidePost(CancellationToken ct)
+        {
+            bool confirmed = await _dialogService.ShowConfirmAsync("Hide post ?",
+                "This post will no longer be publicly visible.",
+                "Yes",
+                ct: ct);
+            if (!confirmed)
+            {
+                return;
+            }
+
+            ApiResult result = await TogglePostPublicationStatus(false, ct);
+            if (result.IsSuccess)
+            {
+                _notificationService.ShowSuccess("Success", "Post is no longer visible");
+            }
+        }
+
+        private async Task<ApiResult> TogglePostPublicationStatus(bool isPublished, CancellationToken ct)
+        {
+            ApiResult<PostResponse> result = await _postStore.UpdateAsync(_postDetails!.Slug,
+                new UpdatePostRequest
+                {
+                    IsPublished = isPublished
+                },
+                ct);
+            if (!result.IsSuccess)
+            {
+                _logger.LogError("Failed to update post visibility {PostId}: {ErrorKind} {Message}",
+                    _postDetails!.Id,
+                    result.Error.Kind,
+                    result.Error.Message);
+                _notificationService.ShowError("Publication status update failed",
+                    result.Error.Message ?? "Please retry.",
+                    TimeSpan.FromSeconds(3));
+                return result;
+            }
+
+            _postDetails = result.Value;
+            ReadingTime = _postDetails.ReadingTime;
+            PublicationDate = _postDetails.PublishedAt;
+            OnDirtyStateChanged();
+            return result;
+        }
+
         private bool CanSave()
         {
             return HasUnsavedChanges && State == LoadState.Loaded;
@@ -285,7 +360,11 @@
         {
             OnPropertyChanged(nameof(HasUnsavedChanges));
             OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(IsPublished));
+            OnPropertyChanged(nameof(IsDraft));
             SavePostCommand.NotifyCanExecuteChanged();
+            PublishPostCommand.NotifyCanExecuteChanged();
+            HidePostCommand.NotifyCanExecuteChanged();
         }
 
         public override void Dispose()

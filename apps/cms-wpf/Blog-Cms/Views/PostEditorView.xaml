@@ -21,50 +21,135 @@
                                ErrorMessage="{Binding ErrorMessage}">
         <DockPanel>
             <Menu DockPanel.Dock="Top">
-                <MenuItem Header="_Post">
+                <MenuItem Header="_Post" Icon="{ui:SymbolIcon Document24}">
                     <MenuItem Header="_Save"
+                              Icon="{ui:SymbolIcon Save24}"
                               InputGestureText="Ctrl+S"
                               Command="{Binding SavePostCommand}" />
                     <Separator />
-                    <MenuItem Header="_Publish" />
-                    <MenuItem Header="_Delete" />
+                    <ui:MenuItem Icon="{ui:SymbolIcon Eye24}"
+                                 Header="P_ublish"
+                                 Command="{Binding PublishPostCommand}">
+                        <ui:MenuItem.Style>
+                            <Style TargetType="ui:MenuItem">
+                                <Style.Triggers>
+                                    <DataTrigger
+                                        Binding="{Binding IsDraft}"
+                                        Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:MenuItem.Style>
+                    </ui:MenuItem>
+                    <ui:MenuItem Icon="{ui:SymbolIcon EyeOff24}"
+                                 Header="_Hide"
+                                 Command="{Binding HidePostCommand}">
+                        <ui:MenuItem.Style>
+                            <Style TargetType="ui:MenuItem">
+                                <Style.Triggers>
+                                    <DataTrigger
+                                        Binding="{Binding IsPublished}"
+                                        Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:MenuItem.Style>
+                    </ui:MenuItem>
+                    <MenuItem Header="_Delete"
+                              Icon="{ui:SymbolIcon Delete24}" />
                     <Separator />
-                    <MenuItem Header="_Close" Command="Close" />
+                    <MenuItem Header="_Close"
+                              Icon="{ui:SymbolIcon ArrowExit20}"
+                              Command="Close" />
                 </MenuItem>
-                <MenuItem Header="_Edit">
-                    <MenuItem Header="_Undo" Command="Undo" />
-                    <MenuItem Header="_Redo" Command="Redo" />
+                <MenuItem Header="_Edit" Icon="{ui:SymbolIcon Edit24}">
+                    <MenuItem Header="_Undo"
+                              Icon="{ui:SymbolIcon ArrowUndo24}"
+                              Command="Undo" />
+                    <MenuItem Header="_Redo"
+                              Icon="{ui:SymbolIcon ArrowRedo24}"
+                              Command="Redo" />
                     <Separator />
-                    <MenuItem Header="_Copy" Command="Copy" />
-                    <MenuItem Header="Cu_t" Command="Cut" />
-                    <MenuItem Header="_Paste" Command="Paste" />
+                    <MenuItem Header="_Copy"
+                              Icon="{ui:SymbolIcon Code24}"
+                              Command="Copy" />
+                    <MenuItem Header="Cu_t"
+                              Icon="{ui:SymbolIcon Cut24}"
+                              Command="Cut" />
+                    <MenuItem Header="_Paste"
+                              Icon="{ui:SymbolIcon ClipboardPaste24}"
+                              Command="Paste" />
                     <Separator />
-                    <MenuItem Header="_Title" Command="{Binding EditPostTitleCommand}" />
-                    <MenuItem Header="_Tags" Command="{Binding EditPostTagsCommand}" />
+                    <MenuItem Header="_Title"
+                              Icon="{ui:SymbolIcon DocumentHeader24}"
+                              Command="{Binding EditPostTitleCommand}" />
+                    <MenuItem Header="_Tags"
+                              Icon="{ui:SymbolIcon Tag24}"
+                              Command="{Binding EditPostTagsCommand}" />
                 </MenuItem>
+                <Separator />
+                <ui:MenuItem Icon="{ui:SymbolIcon Save24}"
+                             Command="{Binding SavePostCommand}" />
+                <ui:MenuItem Icon="{ui:SymbolIcon Eye24}"
+                             Header="Publish"
+                             Command="{Binding PublishPostCommand}">
+                    <ui:MenuItem.Style>
+                        <Style TargetType="ui:MenuItem">
+                            <Style.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsDraft}"
+                                    Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:MenuItem.Style>
+                </ui:MenuItem>
+                <ui:MenuItem Icon="{ui:SymbolIcon EyeOff24}"
+                             Header="Hide"
+                             Command="{Binding HidePostCommand}">
+                    <ui:MenuItem.Style>
+                        <Style TargetType="ui:MenuItem">
+                            <Style.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsPublished}"
+                                    Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:MenuItem.Style>
+                </ui:MenuItem>
+                <Separator />
+                <ui:MenuItem Icon="{ui:SymbolIcon Copy24}" ToolTip="Copy" />
+                <ui:MenuItem Icon="{ui:SymbolIcon Cut24}" ToolTip="Cut" />
+                <ui:MenuItem Icon="{ui:SymbolIcon ClipboardPaste24}" ToolTip="Paste" />
             </Menu>
-            <ToolBarTray DockPanel.Dock="Top">
-                <ToolBar>
-                    <RadioButton GroupName="PreviewMode"
-                                 ToolTip="Editor Only"
-                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.LeftOnly}, 
+            <StackPanel
+                DockPanel.Dock="Top"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right">
+                <RadioButton GroupName="PreviewMode"
+                             ToolTip="Editor Only"
+                             IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.LeftOnly}, 
                                     Source={x:Reference EditorDualPane}}">
-                        <ui:SymbolIcon Symbol="TextColumnOne24" />
-                    </RadioButton>
-                    <RadioButton GroupName="PreviewMode"
-                                 ToolTip="Editor and Preview"
-                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.Both}, 
+                    <ui:SymbolIcon Symbol="TextColumnOne24" />
+                </RadioButton>
+                <RadioButton GroupName="PreviewMode"
+                             ToolTip="Editor and Preview"
+                             IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.Both}, 
                                     Source={x:Reference EditorDualPane}}">
-                        <ui:SymbolIcon Symbol="PanelLeft24" />
-                    </RadioButton>
-                    <RadioButton GroupName="PreviewMode"
-                                 ToolTip="Preview Only"
-                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.RightOnly}, 
+                    <ui:SymbolIcon Symbol="PanelLeft24" />
+                </RadioButton>
+                <RadioButton GroupName="PreviewMode"
+                             ToolTip="Preview Only"
+                             IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.RightOnly}, 
                                     Source={x:Reference EditorDualPane}}">
-                        <ui:SymbolIcon Symbol="Image24" />
-                    </RadioButton>
-                </ToolBar>
-            </ToolBarTray>
+                    <ui:SymbolIcon Symbol="Image24" />
+                </RadioButton>
+            </StackPanel>
             <StatusBar DockPanel.Dock="Bottom" Padding="10 0">
                 <StatusBarItem DockPanel.Dock="Right">
                     <editorSaveStatus:EditorSaveStatus
