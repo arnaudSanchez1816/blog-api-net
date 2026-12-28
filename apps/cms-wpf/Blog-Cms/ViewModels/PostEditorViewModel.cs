@@ -84,6 +84,16 @@
         }
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanEdit))]
+        [NotifyCanExecuteChangedFor(nameof(SavePostCommand))]
+        public partial bool IsDeleting { get; private set; }
+
+        public bool CanEdit
+        {
+            get => State == LoadState.Loaded && !IsDeleting;
+        }
+
+        [ObservableProperty]
         public partial int ReadingTime { get; private set; }
 
         public bool HasUnsavedChanges
@@ -94,7 +104,7 @@
                 {
                     return false;
                 }
-                
+
                 if (_postDetails == null)
                 {
                     return false;
@@ -106,10 +116,16 @@
             }
         }
 
+        public bool CanSave
+        {
+            get => HasUnsavedChanges && CanEdit;
+        }
+
         [ObservableProperty]
         public partial string? ErrorMessage { get; private set; }
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanEdit))]
         [NotifyCanExecuteChangedFor(nameof(DeletePostCommand),
             nameof(PublishPostCommand),
             nameof(HidePostCommand),
@@ -297,16 +313,24 @@
                 return;
             }
 
-            ApiResult<PostResponse> result = await _postStore.DeleteAsync(_postDetails!.Slug, ct);
-            if (!result.IsSuccess)
+            IsDeleting = true;
+            try
             {
-                _notificationService.ShowError("Failed to delete post",
-                    result.Error.Message ?? string.Empty,
-                    TimeSpan.FromSeconds(3));
-                return;
-            }
+                ApiResult<PostResponse> result = await _postStore.DeleteAsync(_postDetails!.Slug, ct);
+                if (!result.IsSuccess)
+                {
+                    _notificationService.ShowError("Failed to delete post",
+                        result.Error.Message ?? string.Empty,
+                        TimeSpan.FromSeconds(3));
+                    return;
+                }
 
-            RequestClose(true);
+                RequestClose(true);
+            }
+            finally
+            {
+                IsDeleting = false;
+            }
         }
 
         [RelayCommand(CanExecute = nameof(IsDraft))]
@@ -372,11 +396,6 @@
             PublicationDate = _postDetails.PublishedAt;
             OnDirtyStateChanged();
             return result;
-        }
-
-        private bool CanSave()
-        {
-            return HasUnsavedChanges && State == LoadState.Loaded;
         }
 
         partial void OnPostTitleChanged(string value)
