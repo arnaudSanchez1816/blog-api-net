@@ -188,9 +188,36 @@
                             <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
                                           Style="{StaticResource Header}" />
                             <StackPanel Grid.Row="1" Orientation="Horizontal">
-                                <TextBlock Text="{Binding PublicationDate}" />
-                                <TextBlock Text="{Binding ReadingTime}"
-                                           Margin="10 0 0 0" />
+                                <TextBlock Text="{Binding PublicationDate}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PublicationDate}"
+                                                             Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="Draft">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PublicationDate}"
+                                                             Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding ReadingTime}"
+                                               Margin="10 0 0 0" />
+                                    <TextBlock Text=" min" />
+                                </StackPanel>
                             </StackPanel>
                             <md:MarkdownViewer Grid.Row="2"
                                                Name="MarkdownPreview"
