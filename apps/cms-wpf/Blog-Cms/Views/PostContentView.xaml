@@ -12,20 +12,22 @@
              d:DataContext="{d:DesignInstance viewModels:PostContentViewModel}">
     <scp:StateContentPresenter State="{Binding State}"
                                ErrorMessage="{Binding ErrorMessage}">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <ui:TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource PageTitle}" />
-            <StackPanel Grid.Row="1" Orientation="Horizontal">
-                <TextBlock Text="{Binding PublicationDate}" />
-                <TextBlock Text="{Binding ReadingTime}" Margin="10 0 0 0" />
-            </StackPanel>
-            <md:MarkdownViewer Grid.Row="2"
-                               Markdown="{Binding Body}"
-                               PreviewMouseWheel="MarkdownViewer_PreviewMouseWheel" />
-        </Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ui:TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <TextBlock Text="{Binding PublicationDate}" />
+                    <TextBlock Text="{Binding ReadingTime}" Margin="10 0 0 0" />
+                </StackPanel>
+                <md:MarkdownViewer Grid.Row="2"
+                                   Markdown="{Binding Body}"
+                                   PreviewMouseWheel="MarkdownViewer_PreviewMouseWheel" />
+            </Grid>
+        </ScrollViewer>
     </scp:StateContentPresenter>
 </UserControl>

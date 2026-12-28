@@ -1,11 +1,11 @@
 ﻿namespace BlogCms.Views.Windows
 {
     using System.ComponentModel;
-    using System.Windows;
     using System.Windows.Input;
     using ViewModels;
+    using Wpf.Ui.Controls;
 
-    public partial class HostWindow : Window, IView<WindowViewModel>
+    public partial class HostWindow : FluentWindow, IView<WindowViewModel>
     {
         public WindowViewModel? ViewModel
         {

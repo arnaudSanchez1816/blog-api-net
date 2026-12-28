@@ -15,8 +15,8 @@
             State="{Binding State}"
             ErrorMessage="{Binding ErrorMessage}"
             EmptyText="No posts found.">
-            <StackPanel Orientation="Vertical">
-                <ui:Button Content="Add new tag" Appearance="Primary"
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Top" Content="Add new tag" Appearance="Primary"
                            Command="{Binding CreateTagCommand}" />
                 <ui:ListView
                     Margin="0 10 0 0"
@@ -49,7 +49,7 @@
                         </ui:GridView>
                     </ui:ListView.View>
                 </ui:ListView>
-            </StackPanel>
+            </DockPanel>
         </stateContentPresenter:StateContentPresenter>
     </Grid>
 </UserControl>

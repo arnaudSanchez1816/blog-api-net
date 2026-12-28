@@ -11,6 +11,13 @@
     <Grid>
         <ui:BreadcrumbBar ItemsSource="{Binding Items}"
                           Command="{Binding NavigateToCommand}">
+            <ui:BreadcrumbBar.ItemContainerStyle>
+                <!-- The breadcrumb is also the title of the page -->
+                <Style TargetType="ui:BreadcrumbBarItem"
+                       BasedOn="{StaticResource {x:Type ui:BreadcrumbBarItem}}">
+                    <Setter Property="FontSize" Value="20" />
+                </Style>
+            </ui:BreadcrumbBar.ItemContainerStyle>
             <ui:BreadcrumbBar.ItemTemplate>
                 <DataTemplate>
                     <TextBlock Text="{Binding Title}" />

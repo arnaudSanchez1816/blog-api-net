@@ -10,42 +10,49 @@
              d:DataContext="{d:DesignInstance vm:LoggedInShellViewModel}">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="220" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <DockPanel Grid.Column="0">
-            <ui:Button DockPanel.Dock="Top"
-                       Command="{Binding GoBackCommand}"
-                       Style="{StaticResource BasePaneButtonStyle}"
-                       Icon="{ui:SymbolIcon ArrowLeft24}"
-                       ToolTip="Back"
-                       HorizontalAlignment="Left"
-                       Margin="4" />
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ListBox ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedNavigationItem}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="{Binding Icon}" />
-                                <TextBlock Text="{Binding Title}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </ScrollViewer>
-        </DockPanel>
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <DockPanel Grid.Row="0" LastChildFill="False">
-                <ContentPresenter DockPanel.Dock="Left" Content="{Binding Breadcrumb}" />
-                <ContentPresenter DockPanel.Dock="Right" Content="{Binding CurrentUser}" />
-            </DockPanel>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <ContentPresenter Content="{Binding CurrentViewModel}" />
-            </ScrollViewer>
-        </Grid>
+        <ListBox Grid.Column="0"
+                 Margin="8 0"
+                 ItemsSource="{Binding NavigationItems}"
+                 SelectedItem="{Binding SelectedNavigationItem}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource SidebarItem}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" />
+                        <TextBlock Text="{Binding Title}"
+                                   VerticalAlignment="Center"
+                                   Margin="12 0 0 0" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Border Grid.Column="1"
+                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1 1 0 0"
+                CornerRadius="8 0 0 0">
+            <!-- The page padding is set here once, pages should not add their own -->
+            <Grid Margin="24 16 24 24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0 0 0 24">
+                    <ContentPresenter DockPanel.Dock="Right"
+                                      Content="{Binding CurrentUser}"
+                                      Margin="24 0 0 0" />
+                    <ContentPresenter Content="{Binding Breadcrumb}" VerticalAlignment="Center" />
+                </DockPanel>
+                <!-- No ScrollViewer here: it would give the pages an infinite height and disable list virtualization -->
+                <ContentPresenter Grid.Row="1" Content="{Binding CurrentViewModel}" />
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

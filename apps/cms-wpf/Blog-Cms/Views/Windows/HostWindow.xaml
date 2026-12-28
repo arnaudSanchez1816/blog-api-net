@@ -1,21 +1,31 @@
-﻿<Window x:Class="BlogCms.Views.Windows.HostWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
-        xmlns:behaviors="clr-namespace:BlogCms.Behaviors"
-        behaviors:CloseGuard.IsEnabled="True"
-        mc:Ignorable="d"
-        Title="{Binding Title}" Height="450" Width="800"
-        d:DataContext="{d:DesignInstance viewModels:WindowViewModel}">
-    <Window.CommandBindings>
+﻿<ui:FluentWindow x:Class="BlogCms.Views.Windows.HostWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
+                 xmlns:behaviors="clr-namespace:BlogCms.Behaviors"
+                 behaviors:CloseGuard.IsEnabled="True"
+                 mc:Ignorable="d"
+                 Title="{Binding Title}" Height="600" Width="800"
+                 MinHeight="500" MinWidth="800"
+                 Background="{DynamicResource ApplicationBackgroundBrush}"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 d:DataContext="{d:DesignInstance viewModels:WindowViewModel}">
+    <ui:FluentWindow.CommandBindings>
         <CommandBinding Command="Close" Executed="OnCloseExecuted" />
-    </Window.CommandBindings>
+    </ui:FluentWindow.CommandBindings>
     <Grid>
-        <ContentPresenter Content="{Binding}" />
-        <ui:ContentDialogHost x:Name="DialogHost" IsTabStop="False" />
-        <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ContentPresenter Grid.Row="1" Content="{Binding}" />
+        <ui:SnackbarPresenter Grid.Row="1" x:Name="SnackbarPresenter" />
+        <ui:ContentDialogHost Grid.Row="0" Grid.RowSpan="2" x:Name="DialogHost" IsTabStop="False" />
+        <!-- Last so that it stays above the dialogs, the window can still be moved or closed -->
+        <ui:TitleBar Grid.Row="0" Title="{Binding Title}" />
     </Grid>
-</Window>
+</ui:FluentWindow>

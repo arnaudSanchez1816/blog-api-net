@@ -9,11 +9,13 @@
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:LoggedInUserDetailsViewModel}">
     <StackPanel Orientation="Horizontal">
-        <TextBlock Text="{Binding Username}" />
-        <ui:Button
-            Icon="{ui:SymbolIcon SignOut24}"
-            Content="Sign out"
-            Command="{Binding LogoutCommand}"
-            Margin="20 0 0 0" />
+        <ui:TextBlock Text="{Binding Username}"
+                      Style="{StaticResource SecondaryText}"
+                      VerticalAlignment="Center" />
+        <ui:Button Icon="{ui:SymbolIcon SignOut24}"
+                   Content="Sign out"
+                   Appearance="Transparent"
+                   Command="{Binding LogoutCommand}"
+                   Margin="12 0 0 0" />
     </StackPanel>
 </UserControl>

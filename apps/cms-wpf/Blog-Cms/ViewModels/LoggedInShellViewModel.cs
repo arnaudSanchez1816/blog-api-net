@@ -3,9 +3,6 @@
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
     using Factory;
-    using Services.AuthService;
-    using Services.NotificationService;
-    using Services.PostEditorLauncher;
     using Services.WindowService;
     using Wpf.Ui.Controls;
     using INavigationService = Services.Navigation.INavigationService;
@@ -33,6 +30,22 @@
             get => _navigationService.CanGoBack;
         }
 
+        public bool HasUnsavedChanges
+        {
+            get
+            {
+                foreach (IWindowHandle windowHandle in _windowService.OpenedWindows)
+                {
+                    if (windowHandle.HasUnsavedChanges)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         public LoggedInShellViewModel(INavigationService navigationService,
             IViewModelFactory viewModelFactory, IWindowService windowService)
         {
@@ -47,33 +60,60 @@
                     Title = "Home",
                     Icon = SymbolRegular.Home24,
                     PageViewModel = typeof(HomepageViewModel),
-                    NavigateCallback = (n) => n.SetNavigationRoot<HomepageViewModel>()
+                    NavigateCallback = n => n.SetNavigationRoot<HomepageViewModel>()
                 },
                 new NavigationItem
                 {
                     Title = "Posts",
                     Icon = SymbolRegular.Document24,
                     PageViewModel = typeof(PostListingViewModel),
-                    NavigateCallback = (n) => n.SetNavigationRoot<PostListingViewModel>()
+                    NavigateCallback = n => n.SetNavigationRoot<PostListingViewModel>()
                 },
                 new NavigationItem
                 {
                     Title = "My Posts",
-                    Icon = SymbolRegular.Document24,
+                    Icon = SymbolRegular.DocumentEdit24,
                     PageViewModel = typeof(MyPostsListingViewModel),
-                    NavigateCallback = (n) => n.SetNavigationRoot<MyPostsListingViewModel>()
+                    NavigateCallback = n => n.SetNavigationRoot<MyPostsListingViewModel>()
                 },
                 new NavigationItem
                 {
                     Title = "Tags",
                     Icon = SymbolRegular.Tag24,
                     PageViewModel = typeof(TagListingViewModel),
-                    NavigateCallback = (n) => n.SetNavigationRoot<TagListingViewModel>()
+                    NavigateCallback = n => n.SetNavigationRoot<TagListingViewModel>()
                 }
             ];
             SelectedNavigationItem = NavigationItems[0];
             Breadcrumb = viewModelFactory.Create<BreadcrumbViewModel>();
             CurrentUser = viewModelFactory.Create<LoggedInUserDetailsViewModel>();
+        }
+
+        public async Task<bool> ConfirmCloseAsync()
+        {
+            // ToList to make a copy of the original opened windows list since we will be closing them as we go
+            foreach (IWindowHandle windowHandle in _windowService.OpenedWindows.ToList())
+            {
+                if (windowHandle.IsClosed)
+                {
+                    continue;
+                }
+
+                if (windowHandle.ViewModel is ICloseGuard { HasUnsavedChanges: true } guard)
+                {
+                    windowHandle.Activate();
+                    if (!await guard.ConfirmCloseAsync())
+                    {
+                        // User canceled the close operation
+                        return false;
+                    }
+                }
+
+                // User confirmed the close operation
+                windowHandle.Close(true);
+            }
+
+            return true;
         }
 
         private void OnNavigationRootChanged(NavigationPageViewModel newRoot)
@@ -121,49 +161,6 @@
             public required SymbolRegular Icon { get; init; }
             public required Action<INavigationService> NavigateCallback { get; init; }
             public required Type PageViewModel { get; init; }
-        }
-
-        public bool HasUnsavedChanges
-        {
-            get
-            {
-                foreach (IWindowHandle windowHandle in _windowService.OpenedWindows)
-                {
-                    if (windowHandle.HasUnsavedChanges)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-        }
-
-        public async Task<bool> ConfirmCloseAsync()
-        {
-            // ToList to make a copy of the original opened windows list since we will be closing them as we go
-            foreach (IWindowHandle windowHandle in _windowService.OpenedWindows.ToList())
-            {
-                if (windowHandle.IsClosed)
-                {
-                    continue;
-                }
-
-                if (windowHandle.ViewModel is ICloseGuard { HasUnsavedChanges: true } guard)
-                {
-                    windowHandle.Activate();
-                    if (await guard.ConfirmCloseAsync() == false)
-                    {
-                        // User canceled the close operation
-                        return false;
-                    }
-                }
-
-                // User confirmed the close operation
-                windowHandle.Close(true);
-            }
-
-            return true;
         }
     }
 }

@@ -14,7 +14,16 @@ namespace BlogCms.ViewModels
         private IServiceScope? _currentScope;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Shell))]
         public partial ViewModelBase? LoggedInStatusViewModel { get; private set; }
+
+        /// <summary>
+        /// The logged in shell, null when no user is logged in. Used by the back button of the title bar.
+        /// </summary>
+        public LoggedInShellViewModel? Shell
+        {
+            get => LoggedInStatusViewModel as LoggedInShellViewModel;
+        }
 
         public bool HasUnsavedChanges
         {
