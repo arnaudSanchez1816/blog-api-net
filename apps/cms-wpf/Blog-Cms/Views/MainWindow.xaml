@@ -10,7 +10,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainWindowViewModel}"
         Background="{DynamicResource ApplicationBackgroundBrush}"
-        Title="Blog-CMS" Height="800" Width="1100"
+        Title="Blog-Api CMS" Height="800" Width="1100"
         UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen">
     <Grid>

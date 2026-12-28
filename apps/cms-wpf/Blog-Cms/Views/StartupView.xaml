@@ -15,7 +15,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="1" Orientation="Vertical">
-            <TextBlock Text="Blog-api CMS" HorizontalAlignment="Center" />
+            <TextBlock Text="Blog-Api CMS" HorizontalAlignment="Center" />
             <loadingSpinner:LoadingSpinner IsLoading="True" Diameter="100" Thickness="5" HorizontalAlignment="Center" />
         </StackPanel>
     </Grid>

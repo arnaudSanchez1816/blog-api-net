@@ -188,7 +188,7 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
-                                              Style="{StaticResource Header}" />
+                                              Style="{StaticResource PageTitle}" />
                                 <StackPanel Grid.Row="1" Orientation="Horizontal">
                                     <TextBlock Text="{Binding PublicationDate}">
                                         <TextBlock.Style>

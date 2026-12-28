@@ -58,9 +58,9 @@
                             => string.Join("\n", validationErrors.Values.SelectMany(m => m)),
                         ApiErrorKind.BadRequest => error.Message ?? "Invalid email or password.",
                         ApiErrorKind.TooManyRequests => error.RetryAfter is { } wait
-                            ? $"Too manu attempts. Try again in {wait.TotalSeconds:0} seconds."
+                            ? $"Too many attempts. Try again in {wait.TotalSeconds:0} seconds."
                             : "Too many attempts. Please try again later.",
-                        ApiErrorKind.Network => "Can't reach the server. Check you connection.",
+                        ApiErrorKind.Network => "Can't reach the server. Check your connection.",
                         ApiErrorKind.Timeout => "Server took too long to respond.",
                         ApiErrorKind.ServerError => "Server error.",
                         _ => "Login failed for unexpected reason."
