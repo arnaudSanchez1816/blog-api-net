@@ -11,5 +11,12 @@
         {
             get => WindowSettings.Default;
         }
+
+        public event Action<bool>? CloseRequested;
+
+        protected void RequestClose(bool ignoreChanges = false)
+        {
+            CloseRequested?.Invoke(ignoreChanges);
+        }
     }
 }

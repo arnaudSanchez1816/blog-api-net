@@ -8,29 +8,22 @@
     public sealed class WindowHandle : IWindowHandle
     {
         private readonly HostWindow _window;
-        private readonly WindowViewModel _viewModel;
-        private bool _isClosed;
+
+        public bool HasUnsavedChanges
+        {
+            get => ViewModel is ICloseGuard { HasUnsavedChanges: true };
+        }
+
+        public WindowViewModel ViewModel { get; }
+
+        public bool IsClosed { get; private set; }
 
         public WindowHandle(HostWindow window, WindowViewModel viewModel)
         {
             _window = window;
-            _viewModel = viewModel;
+            ViewModel = viewModel;
             _window.Closed += OnHostWindowClosed;
-        }
-
-        public bool HasUnsavedChanges
-        {
-            get => _viewModel is ICloseGuard { HasUnsavedChanges: true };
-        }
-
-        public WindowViewModel ViewModel
-        {
-            get => _viewModel;
-        }
-
-        public bool IsClosed
-        {
-            get => _isClosed;
+            ViewModel.CloseRequested += OnViewModelCloseRequested;
         }
 
         public event OnWindowClosedEventHandler? Closed;
@@ -56,10 +49,16 @@
             _window.Close();
         }
 
+        private void OnViewModelCloseRequested(bool ignoreChanges)
+        {
+            Close(ignoreChanges);
+        }
+
         private void OnHostWindowClosed(object? sender, EventArgs e)
         {
-            _isClosed = true;
+            IsClosed = true;
             _window.Closed -= OnHostWindowClosed;
+            ViewModel.CloseRequested -= OnViewModelCloseRequested;
             Closed?.Invoke(this);
         }
     }

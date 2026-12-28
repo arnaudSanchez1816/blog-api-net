@@ -58,7 +58,8 @@
                         </ui:MenuItem.Style>
                     </ui:MenuItem>
                     <MenuItem Header="_Delete"
-                              Icon="{ui:SymbolIcon Delete24}" />
+                              Icon="{ui:SymbolIcon Delete24}"
+                              Command="{Binding DeletePostCommand}" />
                     <Separator />
                     <MenuItem Header="_Close"
                               Icon="{ui:SymbolIcon ArrowExit20}"

@@ -271,6 +271,30 @@
             PostTags = dialogViewModel.SelectedTags.Select(t => t.Id).ToImmutableHashSet();
         }
 
+        [RelayCommand]
+        private async Task DeletePost(CancellationToken ct)
+        {
+            bool confirmed = await _dialogService.ShowConfirmAsync("Delete post?",
+                "Are you sure you want to delete this post? This action cannot be undone.",
+                "Yes",
+                ct: ct);
+            if (!confirmed)
+            {
+                return;
+            }
+
+            ApiResult<PostResponse> result = await _postStore.DeleteAsync(_postDetails!.Slug, ct);
+            if (!result.IsSuccess)
+            {
+                _notificationService.ShowError("Failed to delete post",
+                    result.Error.Message ?? string.Empty,
+                    TimeSpan.FromSeconds(3));
+                return;
+            }
+
+            RequestClose(true);
+        }
+
         [RelayCommand(CanExecute = nameof(IsDraft))]
         private async Task PublishPost(CancellationToken ct)
         {
