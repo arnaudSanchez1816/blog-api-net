@@ -35,7 +35,7 @@
     public partial class PostListViewModel : ViewModelBase, IRecipient<PostCreatedMessage>,
         IRecipient<PostUpdatedMessage>, IRecipient<PostDeletedMessage>
     {
-        private readonly Logger<PostListViewModel> _logger;
+        private readonly ILogger<PostListViewModel> _logger;
         private readonly FetchPostsDelegate _fetchPosts;
         private readonly IUserSessionMessenger _messenger;
         private readonly PostListOptions _options;
@@ -62,7 +62,7 @@
 
         public PostListViewModel(FetchPostsDelegate fetchPosts,
             PostListOptions options, IUserSessionMessenger messenger, IViewModelFactory viewModelFactory,
-            Logger<PostListViewModel> logger)
+            ILogger<PostListViewModel> logger)
         {
             _fetchPosts = fetchPosts;
             _viewModelFactory = viewModelFactory;
