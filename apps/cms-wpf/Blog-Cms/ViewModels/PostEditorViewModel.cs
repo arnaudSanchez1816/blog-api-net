@@ -1,7 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
     using System.Collections.Immutable;
-    using System.Windows;
     using BlogApi.Contracts.V1.Requests;
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
@@ -149,10 +148,9 @@
 
         public Task<bool> ConfirmCloseAsync()
         {
-            MessageBoxResult result = MessageBox.Show("You have unsaved changes. Close without saving?",
-                "Unsaved changes",
-                MessageBoxButton.OKCancel);
-            return Task.FromResult(result == MessageBoxResult.OK);
+            return _dialogService.ShowModalConfirmAsync("Unsaved changes",
+                $"Your changes to \"{PostTitle}\" will be lost if you close the editor.",
+                "Close without saving");
         }
 
         public void Receive(TagDeletedMessage message)
@@ -308,7 +306,7 @@
         {
             bool confirmed = await _dialogService.ShowConfirmAsync("Delete post?",
                 "Are you sure you want to delete this post? This action cannot be undone.",
-                "Yes",
+                "Delete",
                 ct: ct);
             if (!confirmed)
             {
@@ -340,7 +338,7 @@
         {
             bool confirmed = await _dialogService.ShowConfirmAsync("Publish post?",
                 "Are you sure you want to make this post publicly visible?",
-                "Yes",
+                "Publish",
                 ct: ct);
             if (!confirmed)
             {
@@ -359,7 +357,7 @@
         {
             bool confirmed = await _dialogService.ShowConfirmAsync("Hide post?",
                 "This post will no longer be publicly visible.",
-                "Yes",
+                "Hide",
                 ct: ct);
             if (!confirmed)
             {

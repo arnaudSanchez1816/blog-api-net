@@ -1,33 +1,37 @@
 ﻿namespace BlogCms.ViewModels.Dialogs
 {
+    using System.ComponentModel.DataAnnotations;
     using CommunityToolkit.Mvvm.ComponentModel;
+    using Utils;
 
     public partial class EditPostTitleDialogViewModel : ViewModelBase, IDialogViewModel
     {
-        private readonly string _originalTitle;
-
+        // Validated on each change and not on submit like the pages: the dialog service only reads CanConfirm,
+        // so it must be up to date before the user confirms
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanConfirm))]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = PostValidation.TITLE_REQUIRED_MESSAGE)]
+        [MaxLength(PostValidation.TITLE_MAX_LENGTH)]
         public partial string PostTitle { get; set; }
 
         public string Title
         {
-            get => $"Edit Post Title: {_originalTitle}";
+            get => "Edit title";
         }
 
         public string ConfirmText
         {
-            get => "Edit";
+            get => "Apply";
         }
 
         public bool CanConfirm
         {
-            get => string.IsNullOrEmpty(PostTitle) == false;
+            get => !HasErrors;
         }
 
         public EditPostTitleDialogViewModel(string postTitle)
         {
-            _originalTitle = postTitle;
             PostTitle = postTitle;
         }
     }

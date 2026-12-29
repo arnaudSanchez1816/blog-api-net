@@ -22,7 +22,8 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <ContentPresenter Grid.Row="1" Content="{Binding}" />
+        <!-- ValidatesOnNotifyDataErrors: otherwise an invalid field also puts the error outline around the whole page -->
+        <ContentPresenter Grid.Row="1" Content="{Binding ValidatesOnNotifyDataErrors=False}" />
         <ui:SnackbarPresenter Grid.Row="1" x:Name="SnackbarPresenter" />
         <ui:ContentDialogHost Grid.Row="0" Grid.RowSpan="2" x:Name="DialogHost" IsTabStop="False" />
         <!-- Last so that it stays above the dialogs, the window can still be moved or closed -->

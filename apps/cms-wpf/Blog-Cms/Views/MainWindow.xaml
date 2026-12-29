@@ -42,7 +42,9 @@
                 </Style>
             </ui:Button.Style>
         </ui:Button>
-        <ContentPresenter Grid.Row="1" Grid.ColumnSpan="2" Content="{Binding LoggedInStatusViewModel}" />
+        <!-- ValidatesOnNotifyDataErrors: otherwise an invalid field also puts the error outline around the whole page -->
+        <ContentPresenter Grid.Row="1" Grid.ColumnSpan="2"
+                          Content="{Binding LoggedInStatusViewModel, ValidatesOnNotifyDataErrors=False}" />
         <ui:SnackbarPresenter Grid.Row="1" Grid.ColumnSpan="2" x:Name="SnackbarPresenter" />
         <ui:ContentDialogHost Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="2" x:Name="RootDialogHost"
                               IsTabStop="False" />

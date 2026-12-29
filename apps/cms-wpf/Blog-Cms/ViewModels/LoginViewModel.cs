@@ -14,6 +14,7 @@
         private readonly IAuthService _authService;
         private readonly INotificationService _notificationService;
 
+        // Validate email in submit to avoid annoying invalid email when typing
         [ObservableProperty]
         [Required(ErrorMessage = "Enter your email address.")]
         [EmailAddress(ErrorMessage = "Enter a valid email address, like name@example.com.")]

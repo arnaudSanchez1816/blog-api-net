@@ -4,26 +4,26 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vmd="clr-namespace:BlogCms.ViewModels.Dialogs"
+             xmlns:utils="clr-namespace:BlogCms.Utils"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vmd:EditTagDialogViewModel}">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Orientation="Vertical">
+    <StackPanel>
+        <StackPanel Style="{StaticResource FormField}">
             <Label Content="_Name" Target="TextBoxTagName" />
-            <TextBox Name="TextBoxTagName" Text="{Binding TagName, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Name="TextBoxTagName"
+                     Text="{Binding TagName, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="{x:Static utils:TagValidation.NAME_MAX_LENGTH}" />
+            <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxTagName}"
+                       Style="{StaticResource FieldError}" />
         </StackPanel>
-        <StackPanel Grid.Row="1" Orientation="Vertical">
+        <StackPanel Style="{StaticResource FormField}" Margin="0">
             <Label Content="_Slug" Target="TextBoxTagSlug" />
-            <TextBox Name="TextBoxTagSlug" Text="{Binding TagSlug, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Name="TextBoxTagSlug"
+                     Text="{Binding TagSlug, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="{x:Static utils:TagValidation.SLUG_MAX_LENGTH}" />
+            <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxTagSlug}"
+                       Style="{StaticResource FieldError}" />
         </StackPanel>
-        <TextBlock Grid.Row="2"
-                   Visibility="{Binding HasErrorMessage, Converter={StaticResource BoolToVisibility}}"
-                   Style="{StaticResource ErrorMessage}"
-                   Text="{Binding ErrorMessage}" />
-    </Grid>
+    </StackPanel>
 </UserControl>

@@ -122,7 +122,7 @@
         [RelayCommand]
         private async Task DeleteTag(TagResponse tag, CancellationToken ct)
         {
-            bool confirmed = await _dialogService.ShowConfirmAsync("Delete tag",
+            bool confirmed = await _dialogService.ShowConfirmAsync("Delete tag?",
                 $"Delete \"{tag.Name}\"? This cannot be undone.",
                 "Delete",
                 ct: ct);

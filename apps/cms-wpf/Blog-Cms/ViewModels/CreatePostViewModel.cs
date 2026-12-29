@@ -1,5 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
+    using System.ComponentModel.DataAnnotations;
     using BlogApi.Contracts.V1.Requests;
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,6 +8,7 @@
     using Http;
     using Services.Navigation;
     using Stores.Posts;
+    using Utils;
 
     public partial class CreatePostViewModel : NavigationPageViewModel
     {
@@ -19,7 +21,9 @@
         }
 
         [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(CreatePostCommand))]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = PostValidation.TITLE_REQUIRED_MESSAGE)]
+        [MaxLength(PostValidation.TITLE_MAX_LENGTH)]
         public partial string PostTitle { get; set; } = string.Empty;
 
         [ObservableProperty]
@@ -31,12 +35,13 @@
             _postStore = postStore;
         }
 
-        [RelayCommand(CanExecute = nameof(CanExecuteCreateNewPost))]
+        [RelayCommand]
         private async Task CreatePost(CancellationToken ct)
         {
-            if (PostTitle.Length > 300)
+            ErrorMessage = null;
+            ValidateAllProperties();
+            if (HasErrors)
             {
-                ErrorMessage = "Post title must be 300 characters or less.";
                 return;
             }
 
@@ -52,11 +57,6 @@
             }
 
             _navigationService.GoBack();
-        }
-
-        private bool CanExecuteCreateNewPost()
-        {
-            return string.IsNullOrEmpty(PostTitle) == false;
         }
     }
 }

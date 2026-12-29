@@ -51,7 +51,9 @@
                     <ContentPresenter Content="{Binding Breadcrumb}" VerticalAlignment="Center" />
                 </DockPanel>
                 <!-- No ScrollViewer here: it would give the pages an infinite height and disable list virtualization -->
-                <ContentPresenter Grid.Row="1" Content="{Binding CurrentViewModel}" />
+                <!-- ValidatesOnNotifyDataErrors: otherwise an invalid field also puts the error outline around the whole page -->
+                <ContentPresenter Grid.Row="1"
+                                  Content="{Binding CurrentViewModel, ValidatesOnNotifyDataErrors=False}" />
             </Grid>
         </Border>
     </Grid>

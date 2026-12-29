@@ -1,48 +1,44 @@
 ﻿namespace BlogCms.ViewModels.Dialogs
 {
+    using System.ComponentModel.DataAnnotations;
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
+    using Utils;
 
     public partial class EditTagDialogViewModel : ViewModelBase, IDialogViewModel
     {
-        private readonly string _originalName;
-        private readonly TagResponse _tag;
-
-        [ObservableProperty]
-        public partial string? ErrorMessage { get; private set; }
-
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanConfirm))]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = TagValidation.NAME_REQUIRED_MESSAGE)]
+        [MaxLength(TagValidation.NAME_MAX_LENGTH)]
         public partial string TagName { get; set; }
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanConfirm))]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = TagValidation.SLUG_REQUIRED_MESSAGE)]
+        [MaxLength(TagValidation.SLUG_MAX_LENGTH)]
+        [RegularExpression(TagValidation.SLUG_PATTERN, ErrorMessage = TagValidation.SLUG_FORMAT_MESSAGE)]
         public partial string TagSlug { get; set; }
-
-        public bool HasErrorMessage
-        {
-            get => !string.IsNullOrEmpty(ErrorMessage);
-        }
 
         public string Title
         {
-            get => $"Edit Tag: {_originalName}";
+            get => "Edit tag";
         }
 
         public string ConfirmText
         {
-            get => "Edit";
+            get => "Save";
         }
 
         public bool CanConfirm
         {
-            get => !string.IsNullOrEmpty(TagName) && !string.IsNullOrEmpty(TagSlug);
+            get => !HasErrors;
         }
 
         public EditTagDialogViewModel(TagResponse tag)
         {
-            _tag = tag;
-            _originalName = tag.Name;
             TagName = tag.Name;
             TagSlug = tag.Slug;
         }

@@ -4,12 +4,17 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vm="clr-namespace:BlogCms.ViewModels.Dialogs"
+             xmlns:utils="clr-namespace:BlogCms.Utils"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:EditPostTitleDialogViewModel}">
     <StackPanel>
         <Label Content="_Title" Target="TextBoxPostTitle" />
-        <TextBox Name="TextBoxPostTitle" Text="{Binding PostTitle, UpdateSourceTrigger=PropertyChanged}"
-                 MaxLength="300" />
+        <TextBox Name="TextBoxPostTitle"
+                 Text="{Binding PostTitle, UpdateSourceTrigger=PropertyChanged}"
+                 MaxLength="{x:Static utils:PostValidation.TITLE_MAX_LENGTH}"
+                 Style="{StaticResource FormTextBox}" />
+        <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxPostTitle}"
+                   Style="{StaticResource FieldError}" />
     </StackPanel>
 </UserControl>

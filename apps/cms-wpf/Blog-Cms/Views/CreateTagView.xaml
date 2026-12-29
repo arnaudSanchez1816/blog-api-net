@@ -5,27 +5,36 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
+             xmlns:utils="clr-namespace:BlogCms.Utils"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance viewModels:CreateTagViewModel}"
              d:DesignHeight="300" d:DesignWidth="300">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Orientation="Vertical">
+    <StackPanel Width="400" HorizontalAlignment="Left">
+        <StackPanel Style="{StaticResource FormField}">
             <Label Content="_Name" Target="TextBoxTagName" />
-            <ui:TextBox Name="TextBoxTagName" Text="{Binding TagName}" MaxLength="30" />
+            <TextBox Name="TextBoxTagName"
+                     Text="{Binding TagName, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="{x:Static utils:TagValidation.NAME_MAX_LENGTH}" />
+            <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxTagName}"
+                       Style="{StaticResource FieldError}" />
         </StackPanel>
-        <StackPanel Grid.Row="1" Orientation="Vertical">
+        <StackPanel Style="{StaticResource FormField}">
             <Label Content="_Slug" Target="TextBoxTagSlug" />
-            <ui:TextBox Name="TextBoxTagSlug" Text="{Binding TagSlug}" MaxLength="30" />
+            <TextBox Name="TextBoxTagSlug"
+                     Text="{Binding TagSlug, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="{x:Static utils:TagValidation.SLUG_MAX_LENGTH}" />
+            <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxTagSlug}"
+                       Style="{StaticResource FieldError}" />
+            <ui:TextBlock Text="Identifies the tag in web addresses, for example chocolate-recipes."
+                          Style="{StaticResource CaptionText}"
+                          Margin="0 4 0 0" />
         </StackPanel>
-        <StackPanel Grid.Row="2" Orientation="Vertical">
-            <ui:Button Content="Create Tag" Command="{Binding CreateNewTagCommand}" />
-            <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorMessage}"
-                       Visibility="{Binding HasErrorMessage, Converter={StaticResource BoolToVisibility}}" />
-        </StackPanel>
-    </Grid>
+        <TextBlock Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorMessage}"
+                   Margin="0 0 0 16" />
+        <ui:Button Content="_Create"
+                   Appearance="Primary"
+                   IsDefault="True"
+                   Command="{Binding CreateNewTagCommand}" />
+    </StackPanel>
 </UserControl>

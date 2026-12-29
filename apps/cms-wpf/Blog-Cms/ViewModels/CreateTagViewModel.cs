@@ -1,5 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
+    using System.ComponentModel.DataAnnotations;
     using BlogApi.Contracts.V1.Requests;
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,21 +18,20 @@
         private readonly ILogger<CreateTagViewModel> _logger;
 
         [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(CreateNewTagCommand))]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = TagValidation.NAME_REQUIRED_MESSAGE)]
+        [MaxLength(TagValidation.NAME_MAX_LENGTH)]
         public partial string TagName { get; set; } = string.Empty;
 
         [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(CreateNewTagCommand))]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = TagValidation.SLUG_REQUIRED_MESSAGE)]
+        [MaxLength(TagValidation.SLUG_MAX_LENGTH)]
+        [RegularExpression(TagValidation.SLUG_PATTERN, ErrorMessage = TagValidation.SLUG_FORMAT_MESSAGE)]
         public partial string TagSlug { get; set; } = string.Empty;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(HasErrorMessage))]
         public partial string? ErrorMessage { get; private set; }
-
-        public bool HasErrorMessage
-        {
-            get => string.IsNullOrEmpty(ErrorMessage) == false;
-        }
 
         public override string Title
         {
@@ -46,14 +46,13 @@
             _tagStore = tagStore;
         }
 
-        [RelayCommand(CanExecute = nameof(CanExecuteCreateNewTag))]
+        [RelayCommand]
         private async Task CreateNewTag(CancellationToken ct)
         {
             ErrorMessage = null;
-            if (SlugValidationUtils.IsValidSlug(TagSlug) == false)
+            ValidateAllProperties();
+            if (HasErrors)
             {
-                ErrorMessage =
-                    "Tag slug must be 30 characters or less and includes only alphanumeric and \'-\' characters";
                 return;
             }
 
@@ -70,11 +69,6 @@
             }
 
             _navigationService.GoBack();
-        }
-
-        private bool CanExecuteCreateNewTag()
-        {
-            return string.IsNullOrEmpty(TagName) == false && string.IsNullOrEmpty(TagSlug) == false;
         }
     }
 }

@@ -10,71 +10,112 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance vm:EditPostTagsDialogViewModel}">
+    <UserControl.Resources>
+        <!-- The whole row is clickable, not only its icon -->
+        <Style TargetType="ui:Button" x:Key="TagRow" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Appearance" Value="Transparent" />
+            <Setter Property="MouseOverBackground" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+            <Setter Property="PressedBackground" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8 6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style TargetType="Border" x:Key="TagPane">
+            <Setter Property="Height" Value="260" />
+            <Setter Property="Margin" Value="0 8 0 0" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+        </Style>
+    </UserControl.Resources>
     <scp:StateContentPresenter State="{Binding State}"
-                               ErrorMessage="{Binding ErrorMessage}">
-        <Border BorderThickness="1" BorderBrush="Gray">
-            <Grid MaxHeight="300">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <ScrollViewer Grid.Column="0">
-                    <ItemsControl
-                        Padding="5 0 15 0"
-                        MinHeight="150"
-                        HorizontalContentAlignment="Stretch"
-                        ItemsSource="{Binding AvailableTags}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type responses:TagResponse}">
-                                <Grid Margin="0 0 0 5">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding Name}"
-                                               VerticalAlignment="Center" />
-                                    <ui:Button Grid.Column="1"
-                                               Icon="{ui:SymbolIcon ChevronRight24}"
+                               ErrorMessage="{Binding ErrorMessage}"
+                               MinHeight="290">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <ui:TextBlock Text="Available" FontTypography="BodyStrong" />
+                <Border Style="{StaticResource TagPane}">
+                    <Grid>
+                        <ui:TextBlock Text="No other tags" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ui:TextBlock.Style>
+                                <Style TargetType="ui:TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AvailableTags.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:TextBlock.Style>
+                        </ui:TextBlock>
+                        <ItemsControl Style="{StaticResource CardList}"
+                                      Margin="0 0 12 0"
+                                      AutomationProperties.Name="Available tags"
+                                      ItemsSource="{Binding AvailableTags}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type responses:TagResponse}">
+                                    <ui:Button Style="{StaticResource TagRow}"
+                                               AutomationProperties.Name="{Binding Name, StringFormat=Add {0}}"
                                                Command="{Binding DataContext.SelectTagCommand,
-                                   RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                               CommandParameter="{Binding}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-                <Separator Grid.Column="1"
-                           Width="5" />
-                <ScrollViewer Grid.Column="2">
-                    <ItemsControl
-                        Padding="5 0 15 0"
-                        MinHeight="150"
-                        HorizontalContentAlignment="Stretch"
-                        ItemsSource="{Binding SelectedTags}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type responses:TagResponse}">
-                                <Grid Margin="0 0 0 5">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <ui:Button Grid.Column="0"
-                                               Icon="{ui:SymbolIcon ChevronLeft24}"
+                                                   RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}">
+                                        <DockPanel>
+                                            <ui:SymbolIcon DockPanel.Dock="Right" Symbol="Add24" Margin="8 0 0 0" />
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </ui:Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <ui:TextBlock Text="On this post" FontTypography="BodyStrong" />
+                <Border Style="{StaticResource TagPane}">
+                    <Grid>
+                        <ui:TextBlock Text="No tags yet" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ui:TextBlock.Style>
+                                <Style TargetType="ui:TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedTags.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:TextBlock.Style>
+                        </ui:TextBlock>
+                        <ItemsControl Style="{StaticResource CardList}"
+                                      Margin="0 0 12 0"
+                                      AutomationProperties.Name="Tags on this post"
+                                      ItemsSource="{Binding SelectedTags}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type responses:TagResponse}">
+                                    <ui:Button Style="{StaticResource TagRow}"
+                                               AutomationProperties.Name="{Binding Name, StringFormat=Remove {0}}"
                                                Command="{Binding DataContext.DeselectTagCommand,
-                                   RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                               CommandParameter="{Binding}" />
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding Name}"
-                                               HorizontalAlignment="Right"
-                                               VerticalAlignment="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </Grid>
-        </Border>
+                                                   RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}">
+                                        <DockPanel>
+                                            <ui:SymbolIcon DockPanel.Dock="Right" Symbol="Dismiss24" Margin="8 0 0 0" />
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </ui:Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
     </scp:StateContentPresenter>
 </UserControl>

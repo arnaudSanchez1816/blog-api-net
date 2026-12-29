@@ -17,12 +17,12 @@
 
         public string Title
         {
-            get => "Manage Tags";
+            get => "Edit tags";
         }
 
         public string ConfirmText
         {
-            get => "Confirm";
+            get => "Apply";
         }
 
         public bool CanConfirm
