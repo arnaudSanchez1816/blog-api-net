@@ -26,7 +26,7 @@
                         <Trigger Property="State"
                                  Value="{x:Static local:EditorSaveState.Failed}">
                             <Setter TargetName="TextBlockStatusText" Property="Foreground"
-                                    Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                    Value="{DynamicResource SystemFillColorCriticalBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

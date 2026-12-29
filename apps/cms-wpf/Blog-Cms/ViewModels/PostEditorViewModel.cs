@@ -35,7 +35,7 @@
 
         public override string Title
         {
-            get => $"Edit : {PostTitle}{(HasUnsavedChanges ? " *" : string.Empty)}";
+            get => $"Edit: {PostTitle}{(HasUnsavedChanges ? " *" : string.Empty)}";
         }
 
         /// <summary>
@@ -149,7 +149,9 @@
 
         public Task<bool> ConfirmCloseAsync()
         {
-            MessageBoxResult result = MessageBox.Show("Unsaved Changed", "Closing editor", MessageBoxButton.OKCancel);
+            MessageBoxResult result = MessageBox.Show("You have unsaved changes. Close without saving?",
+                "Unsaved changes",
+                MessageBoxButton.OKCancel);
             return Task.FromResult(result == MessageBoxResult.OK);
         }
 
@@ -336,8 +338,8 @@
         [RelayCommand(CanExecute = nameof(IsDraft))]
         private async Task PublishPost(CancellationToken ct)
         {
-            bool confirmed = await _dialogService.ShowConfirmAsync("Publish post ?",
-                "Are you sure you want to make this post publicly visible ?",
+            bool confirmed = await _dialogService.ShowConfirmAsync("Publish post?",
+                "Are you sure you want to make this post publicly visible?",
                 "Yes",
                 ct: ct);
             if (!confirmed)
@@ -355,7 +357,7 @@
         [RelayCommand(CanExecute = nameof(IsPublished))]
         private async Task HidePost(CancellationToken ct)
         {
-            bool confirmed = await _dialogService.ShowConfirmAsync("Hide post ?",
+            bool confirmed = await _dialogService.ShowConfirmAsync("Hide post?",
                 "This post will no longer be publicly visible.",
                 "Yes",
                 ct: ct);

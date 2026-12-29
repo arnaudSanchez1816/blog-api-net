@@ -12,8 +12,9 @@
              d:DataContext="{d:DesignInstance viewModels:PostContentViewModel}">
     <scp:StateContentPresenter State="{Binding State}"
                                ErrorMessage="{Binding ErrorMessage}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <!-- The two margins cancel out: the scrollbar goes in the page padding, not over the text -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0 0 -16 0">
+            <Grid Margin="0 0 16 0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />

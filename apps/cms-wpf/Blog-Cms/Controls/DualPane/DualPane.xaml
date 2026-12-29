@@ -16,10 +16,28 @@
                                           Content="{TemplateBinding LeftContent}" />
                         <GridSplitter Grid.Column="1"
                                       Name="Splitter"
-                                      Width="5"
+                                      Width="8"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Stretch"
-                                      ShowsPreview="True" />
+                                      ShowsPreview="True">
+                            <!-- Draws a thin line, but the whole width can be dragged -->
+                            <GridSplitter.Template>
+                                <ControlTemplate TargetType="GridSplitter">
+                                    <Border Background="Transparent">
+                                        <Border x:Name="Line"
+                                                Width="1"
+                                                Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Line" Property="Width" Value="3" />
+                                            <Setter TargetName="Line" Property="Background"
+                                                    Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </GridSplitter.Template>
+                        </GridSplitter>
                         <ContentPresenter Grid.Column="2"
                                           Name="RightPresenter"
                                           Content="{TemplateBinding RightContent}" />

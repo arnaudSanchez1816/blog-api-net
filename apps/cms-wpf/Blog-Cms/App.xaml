@@ -17,6 +17,8 @@
                 <ResourceDictionary Source="Styles/Forms.xaml" />
                 <ResourceDictionary Source="Styles/Navigation.xaml" />
                 <ResourceDictionary Source="Styles/Lists.xaml" />
+                <ResourceDictionary Source="Styles/Toolbar.xaml" />
+                <ResourceDictionary Source="Styles/Markdown.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
             <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />

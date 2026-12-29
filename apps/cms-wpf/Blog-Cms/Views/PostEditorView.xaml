@@ -22,138 +22,150 @@
                                ErrorMessage="{Binding ErrorMessage}">
         <Grid>
             <DockPanel IsEnabled="{Binding CanEdit}">
-                <Menu DockPanel.Dock="Top">
-                    <MenuItem Header="_Post" Icon="{ui:SymbolIcon Document24}">
-                        <MenuItem Header="_Save"
-                                  Icon="{ui:SymbolIcon Save24}"
-                                  InputGestureText="Ctrl+S"
-                                  Command="{Binding SavePostCommand}" />
-                        <Separator />
-                        <ui:MenuItem Icon="{ui:SymbolIcon Eye24}"
-                                     Header="P_ublish"
-                                     Command="{Binding PublishPostCommand}">
-                            <ui:MenuItem.Style>
-                                <Style TargetType="ui:MenuItem">
-                                    <Style.Triggers>
-                                        <DataTrigger
-                                            Binding="{Binding IsDraft}"
-                                            Value="False">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ui:MenuItem.Style>
-                        </ui:MenuItem>
-                        <ui:MenuItem Icon="{ui:SymbolIcon EyeOff24}"
-                                     Header="_Hide"
-                                     Command="{Binding HidePostCommand}">
-                            <ui:MenuItem.Style>
-                                <Style TargetType="ui:MenuItem">
-                                    <Style.Triggers>
-                                        <DataTrigger
-                                            Binding="{Binding IsPublished}"
-                                            Value="False">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ui:MenuItem.Style>
-                        </ui:MenuItem>
-                        <MenuItem Header="_Delete"
-                                  Icon="{ui:SymbolIcon Delete24}"
-                                  Command="{Binding DeletePostCommand}" />
-                        <Separator />
-                        <MenuItem Header="_Close"
-                                  Icon="{ui:SymbolIcon ArrowExit20}"
-                                  Command="Close" />
-                    </MenuItem>
-                    <MenuItem Header="_Edit" Icon="{ui:SymbolIcon Edit24}">
-                        <MenuItem Header="_Undo"
-                                  Icon="{ui:SymbolIcon ArrowUndo24}"
-                                  Command="Undo" />
-                        <MenuItem Header="_Redo"
-                                  Icon="{ui:SymbolIcon ArrowRedo24}"
-                                  Command="Redo" />
-                        <Separator />
-                        <MenuItem Header="_Copy"
-                                  Icon="{ui:SymbolIcon Code24}"
-                                  Command="Copy" />
-                        <MenuItem Header="Cu_t"
-                                  Icon="{ui:SymbolIcon Cut24}"
-                                  Command="Cut" />
-                        <MenuItem Header="_Paste"
-                                  Icon="{ui:SymbolIcon ClipboardPaste24}"
-                                  Command="Paste" />
-                        <Separator />
-                        <MenuItem Header="_Title"
-                                  Icon="{ui:SymbolIcon DocumentHeader24}"
-                                  Command="{Binding EditPostTitleCommand}" />
-                        <MenuItem Header="_Tags"
-                                  Icon="{ui:SymbolIcon Tag24}"
-                                  Command="{Binding EditPostTagsCommand}" />
-                    </MenuItem>
-                    <Separator />
-                    <ui:MenuItem Icon="{ui:SymbolIcon Save24}"
-                                 Command="{Binding SavePostCommand}" />
-                    <ui:MenuItem Icon="{ui:SymbolIcon Eye24}"
-                                 Header="Publish"
-                                 Command="{Binding PublishPostCommand}">
-                        <ui:MenuItem.Style>
-                            <Style TargetType="ui:MenuItem">
-                                <Style.Triggers>
-                                    <DataTrigger
-                                        Binding="{Binding IsDraft}"
-                                        Value="False">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:MenuItem.Style>
-                    </ui:MenuItem>
-                    <ui:MenuItem Icon="{ui:SymbolIcon EyeOff24}"
-                                 Header="Hide"
-                                 Command="{Binding HidePostCommand}">
-                        <ui:MenuItem.Style>
-                            <Style TargetType="ui:MenuItem">
-                                <Style.Triggers>
-                                    <DataTrigger
-                                        Binding="{Binding IsPublished}"
-                                        Value="False">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:MenuItem.Style>
-                    </ui:MenuItem>
-                    <Separator />
-                    <ui:MenuItem Icon="{ui:SymbolIcon Copy24}" ToolTip="Copy" />
-                    <ui:MenuItem Icon="{ui:SymbolIcon Cut24}" ToolTip="Cut" />
-                    <ui:MenuItem Icon="{ui:SymbolIcon ClipboardPaste24}" ToolTip="Paste" />
-                </Menu>
-                <StackPanel
-                    DockPanel.Dock="Top"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right">
-                    <RadioButton GroupName="PreviewMode"
-                                 ToolTip="Editor Only"
-                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.LeftOnly}, 
-                                    Source={x:Reference EditorDualPane}}">
-                        <ui:SymbolIcon Symbol="TextColumnOne24" />
-                    </RadioButton>
-                    <RadioButton GroupName="PreviewMode"
-                                 ToolTip="Editor and Preview"
-                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.Both}, 
-                                    Source={x:Reference EditorDualPane}}">
-                        <ui:SymbolIcon Symbol="PanelLeft24" />
-                    </RadioButton>
-                    <RadioButton GroupName="PreviewMode"
-                                 ToolTip="Preview Only"
-                                 IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.RightOnly}, 
-                                    Source={x:Reference EditorDualPane}}">
-                        <ui:SymbolIcon Symbol="Image24" />
-                    </RadioButton>
-                </StackPanel>
-                <StatusBar DockPanel.Dock="Bottom" Padding="10 0">
+                <Border DockPanel.Dock="Top"
+                        BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                        BorderThickness="0 0 0 1"
+                        Padding="8 4">
+                    <DockPanel LastChildFill="False">
+                        <Menu VerticalAlignment="Center" Margin="0 0 4 0">
+                            <MenuItem Header="_Post" Icon="{ui:SymbolIcon Document24}">
+                                <MenuItem Header="_Save"
+                                          Icon="{ui:SymbolIcon Save24}"
+                                          InputGestureText="Ctrl+S"
+                                          Command="{Binding SavePostCommand}" />
+                                <Separator />
+                                <MenuItem Header="P_ublish"
+                                          Icon="{ui:SymbolIcon Eye24}"
+                                          Command="{Binding PublishPostCommand}"
+                                          Visibility="{Binding IsDraft, Converter={StaticResource BoolToVisibility}}" />
+                                <MenuItem Header="_Hide"
+                                          Icon="{ui:SymbolIcon EyeOff24}"
+                                          Command="{Binding HidePostCommand}"
+                                          Visibility="{Binding IsPublished, Converter={StaticResource BoolToVisibility}}" />
+                                <MenuItem Header="_Delete"
+                                          Icon="{ui:SymbolIcon Delete24}"
+                                          Command="{Binding DeletePostCommand}" />
+                                <Separator />
+                                <MenuItem Header="_Close"
+                                          Icon="{ui:SymbolIcon ArrowExit20}"
+                                          Command="Close" />
+                            </MenuItem>
+                            <MenuItem Header="_Edit" Icon="{ui:SymbolIcon Edit24}">
+                                <MenuItem Header="_Undo"
+                                          Icon="{ui:SymbolIcon ArrowUndo24}"
+                                          Command="Undo" />
+                                <MenuItem Header="_Redo"
+                                          Icon="{ui:SymbolIcon ArrowRedo24}"
+                                          Command="Redo" />
+                                <Separator />
+                                <MenuItem Header="_Copy"
+                                          Icon="{ui:SymbolIcon Copy24}"
+                                          Command="Copy"
+                                          CommandTarget="{x:Reference TextBoxPostBody}" />
+                                <MenuItem Header="Cu_t"
+                                          Icon="{ui:SymbolIcon Cut24}"
+                                          Command="Cut"
+                                          CommandTarget="{x:Reference TextBoxPostBody}" />
+                                <MenuItem Header="_Paste"
+                                          Icon="{ui:SymbolIcon ClipboardPaste24}"
+                                          Command="Paste"
+                                          CommandTarget="{x:Reference TextBoxPostBody}" />
+                                <Separator />
+                                <MenuItem Header="_Title"
+                                          Icon="{ui:SymbolIcon DocumentHeader24}"
+                                          Command="{Binding EditPostTitleCommand}" />
+                                <MenuItem Header="_Tags"
+                                          Icon="{ui:SymbolIcon Tag24}"
+                                          Command="{Binding EditPostTagsCommand}" />
+                            </MenuItem>
+                        </Menu>
+                        <Border Style="{StaticResource ToolbarSeparator}" />
+                        <ui:Button Style="{StaticResource ToolbarButton}"
+                                   Icon="{ui:SymbolIcon Save24}"
+                                   ToolTip="Save (Ctrl+S)"
+                                   AutomationProperties.Name="Save"
+                                   Command="{Binding SavePostCommand}" />
+                        <Border Style="{StaticResource ToolbarSeparator}" />
+                        <!-- CommandTarget: these commands are handled by the text box, not by the view model -->
+                        <ui:Button Style="{StaticResource ToolbarButton}"
+                                   Icon="{ui:SymbolIcon Cut24}"
+                                   ToolTip="Cut (Ctrl+X)"
+                                   AutomationProperties.Name="Cut"
+                                   Command="Cut"
+                                   CommandTarget="{x:Reference TextBoxPostBody}" />
+                        <ui:Button Style="{StaticResource ToolbarButton}"
+                                   Icon="{ui:SymbolIcon Copy24}"
+                                   ToolTip="Copy (Ctrl+C)"
+                                   AutomationProperties.Name="Copy"
+                                   Command="Copy"
+                                   CommandTarget="{x:Reference TextBoxPostBody}" />
+                        <ui:Button Style="{StaticResource ToolbarButton}"
+                                   Icon="{ui:SymbolIcon ClipboardPaste24}"
+                                   ToolTip="Paste (Ctrl+V)"
+                                   AutomationProperties.Name="Paste"
+                                   Command="Paste"
+                                   CommandTarget="{x:Reference TextBoxPostBody}" />
+                        <Border Style="{StaticResource ToolbarSeparator}" />
+                        <ui:Button Style="{StaticResource ToolbarButton}"
+                                   Icon="{ui:SymbolIcon DocumentHeader24}"
+                                   ToolTip="Edit title"
+                                   AutomationProperties.Name="Edit title"
+                                   Command="{Binding EditPostTitleCommand}" />
+                        <ui:Button Style="{StaticResource ToolbarButton}"
+                                   Icon="{ui:SymbolIcon Tag24}"
+                                   ToolTip="Edit tags"
+                                   AutomationProperties.Name="Edit tags"
+                                   Command="{Binding EditPostTagsCommand}" />
+                        <!-- Only one of the two is visible -->
+                        <ui:Button DockPanel.Dock="Right"
+                                   Content="Publish"
+                                   Icon="{ui:SymbolIcon Eye24}"
+                                   Appearance="Primary"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding PublishPostCommand}"
+                                   Visibility="{Binding IsDraft, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:Button DockPanel.Dock="Right"
+                                   Content="Hide"
+                                   Icon="{ui:SymbolIcon EyeOff24}"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding HidePostCommand}"
+                                   Visibility="{Binding IsPublished, Converter={StaticResource BoolToVisibility}}" />
+                        <Border DockPanel.Dock="Right"
+                                Style="{StaticResource SegmentedGroup}"
+                                Margin="0 0 12 0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="PreviewMode"
+                                             Style="{StaticResource SegmentedItem}"
+                                             ToolTip="Editor only"
+                                             AutomationProperties.Name="Editor only"
+                                             IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.LeftOnly}, 
+                                                Source={x:Reference EditorDualPane}}">
+                                    <ui:SymbolIcon Symbol="TextColumnOne24" FontSize="16" />
+                                </RadioButton>
+                                <RadioButton GroupName="PreviewMode"
+                                             Style="{StaticResource SegmentedItem}"
+                                             ToolTip="Editor and preview"
+                                             AutomationProperties.Name="Editor and preview"
+                                             IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.Both}, 
+                                                Source={x:Reference EditorDualPane}}">
+                                    <ui:SymbolIcon Symbol="PanelLeft24" FontSize="16" />
+                                </RadioButton>
+                                <RadioButton GroupName="PreviewMode"
+                                             Style="{StaticResource SegmentedItem}"
+                                             ToolTip="Preview only"
+                                             AutomationProperties.Name="Preview only"
+                                             IsChecked="{b:RadioButtonBinding PaneMode, {x:Static dp:DualPaneMode.RightOnly}, 
+                                                Source={x:Reference EditorDualPane}}">
+                                    <ui:SymbolIcon Symbol="Image24" FontSize="16" />
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+                    </DockPanel>
+                </Border>
+                <StatusBar DockPanel.Dock="Bottom"
+                           Padding="12 0"
+                           BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                           BorderThickness="0 1 0 0">
                     <StatusBarItem DockPanel.Dock="Right">
                         <editorSaveStatus:EditorSaveStatus
                             IsSaving="{Binding SavePostCommand.IsRunning}"
@@ -172,16 +184,21 @@
                     <dp:DualPane.LeftContent>
                         <TextBox Name="TextBoxPostBody"
                                  TextWrapping="Wrap"
+                                 TextAlignment="Left"
                                  AcceptsReturn="True"
                                  SelectionChanged="TextBoxPostBody_OnSelectionChanged"
                                  TextChanged="TextBoxPostBody_OnTextChanged"
                                  TargetUpdated="TextBoxPostBody_OnTargetUpdated"
-                                 VerticalScrollBarVisibility="Visible"
+                                 VerticalScrollBarVisibility="Auto"
+                                 FontFamily="{StaticResource CodeFontFamily}"
+                                 Style="{StaticResource EditorTextBox}"
+                                 Padding="16 16 4 16"
+                                 AutomationProperties.Name="Post content"
                                  Text="{Binding PostBody, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}" />
                     </dp:DualPane.LeftContent>
                     <dp:DualPane.RightContent>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <Grid>
+                            <Grid Margin="16 16 24 16">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -189,37 +206,13 @@
                                 </Grid.RowDefinitions>
                                 <ui:TextBlock Grid.Row="0" Text="{Binding PostTitle}"
                                               Style="{StaticResource PageTitle}" />
-                                <StackPanel Grid.Row="1" Orientation="Horizontal">
-                                    <TextBlock Text="{Binding PublicationDate}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding PublicationDate}"
-                                                                 Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBlock Text="Draft">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding PublicationDate}"
-                                                                 Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding ReadingTime}"
-                                                   Margin="10 0 0 0" />
-                                        <TextBlock Text=" min" />
-                                    </StackPanel>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 4 0 16">
+                                    <ui:TextBlock
+                                        Text="{Binding PublicationDate, StringFormat={}{0:MMM d, yyyy}, TargetNullValue=Unpublished}"
+                                        Style="{StaticResource SecondaryText}" />
+                                    <ui:TextBlock Text="·" Margin="8 0" Style="{StaticResource SecondaryText}" />
+                                    <ui:TextBlock Text="{Binding ReadingTime, StringFormat={}{0} min read}"
+                                                  Style="{StaticResource SecondaryText}" />
                                 </StackPanel>
                                 <md:MarkdownViewer Grid.Row="2"
                                                    Name="MarkdownPreview"
@@ -231,15 +224,16 @@
             </DockPanel>
             <Grid Background="{DynamicResource SmokeFillColorDefaultBrush}"
                   Visibility="{Binding IsDeleting, Converter={StaticResource BoolToVisibility}}">
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
-                    <spinner:LoadingSpinner IsLoading="{Binding IsDeleting}"
-                                            Diameter="48"
-                                            Margin="0 0 10 0"
-                                            Color="{DynamicResource SystemAccentColorPrimaryBrush}" />
-                    <ui:TextBlock Text="Deleting post..." FontSize="28" VerticalAlignment="Center" />
-                </StackPanel>
+                <ui:Card HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24 16"
+                         Background="{DynamicResource ApplicationBackgroundBrush}">
+                    <StackPanel Orientation="Horizontal">
+                        <spinner:LoadingSpinner IsLoading="{Binding IsDeleting}"
+                                                Diameter="24"
+                                                Margin="0 0 12 0"
+                                                Color="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                        <ui:TextBlock Text="Deleting post..." VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:Card>
             </Grid>
         </Grid>
     </scp:StateContentPresenter>
