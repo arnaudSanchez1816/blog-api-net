@@ -1,6 +1,7 @@
 ﻿namespace BlogCms.ViewModels
 {
     using BlogApi.Contracts.V1.Requests;
+    using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.Input;
     using Factories;
     using Microsoft.Extensions.Logging;
@@ -34,12 +35,17 @@
             _logger = logger;
             _userSession = userSession;
             RecentPosts = postListFactory.Create(postStore.GetPostsAsync,
-                post => _navigationService.NavigateTo<PostContentViewModel>(post.Slug),
                 new PostListOptions
                 {
                     PageSize = 5,
-                    SortBy = PostSortOption.PublishedAtDescending
+                    SortBy = PostSortOption.PublishedAtDescending,
+                    ViewPostHandler = OpenPostHandler
                 });
+        }
+
+        private void OpenPostHandler(PostSummaryResponse post)
+        {
+            _navigationService.NavigateTo<PostContentViewModel>(post.Slug);
         }
 
         public override void OnNavigatedTo()

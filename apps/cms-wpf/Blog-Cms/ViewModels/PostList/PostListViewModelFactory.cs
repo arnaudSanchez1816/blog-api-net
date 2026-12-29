@@ -12,11 +12,9 @@
             _viewModelFactory = viewModelFactory;
         }
 
-        public PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate,
-            OpenPostDelegate openPostDelegate, PostListOptions? options = null)
+        public PostListViewModel Create(FetchPostsDelegate fetchPostsDelegate, PostListOptions? options = null)
         {
             return _viewModelFactory.Create<PostListViewModel>(fetchPostsDelegate,
-                openPostDelegate,
                 options ?? new PostListOptions());
         }
     }

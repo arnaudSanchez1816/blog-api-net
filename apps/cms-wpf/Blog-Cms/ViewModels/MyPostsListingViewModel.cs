@@ -1,5 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
+    using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.Input;
     using Factories;
     using PostList;
@@ -10,6 +11,7 @@
     public partial class MyPostsListingViewModel : NavigationPageViewModel
     {
         private readonly INavigationService _navigationService;
+        private readonly IPostEditorLauncher _postEditorLauncher;
 
         public PostListViewModel Posts { get; }
 
@@ -24,11 +26,23 @@
             IPostEditorLauncher postEditorLauncher)
         {
             _navigationService = navigationService;
+            _postEditorLauncher = postEditorLauncher;
             Posts = postListFactory.Create(postStore.GetMyPostsAsync,
-                post =>
+                new PostListOptions
                 {
-                    postEditorLauncher.Open(post.Id);
+                    ViewPostHandler = OpenPostHandler,
+                    EditPostHandler = EditPostHandler
                 });
+        }
+
+        private void OpenPostHandler(PostSummaryResponse post)
+        {
+            _navigationService.NavigateTo<PostContentViewModel>(post.Slug);
+        }
+
+        private void EditPostHandler(PostSummaryResponse post)
+        {
+            _postEditorLauncher.Open(post.Id);
         }
 
         public override void OnNavigatedTo()

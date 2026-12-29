@@ -1,5 +1,6 @@
 ﻿namespace BlogCms.ViewModels
 {
+    using BlogApi.Contracts.V1.Responses;
     using Factories;
     using PostList;
     using Services.Navigation;
@@ -7,6 +8,8 @@
 
     public class PostListingViewModel : NavigationPageViewModel
     {
+        private readonly INavigationService _navigationService;
+        
         public PostListViewModel Posts { get; }
 
         public override string Title
@@ -17,9 +20,19 @@
         public PostListingViewModel(IPostListViewModelFactory postListFactory,
             IPostStore postStore, INavigationService navigationService)
         {
+            _navigationService = navigationService;
+
             Posts = postListFactory.Create(postStore.GetPostsAsync,
-                post => navigationService.NavigateTo<PostContentViewModel>(post.Slug));
+                new PostListOptions
+                {
+                    ViewPostHandler = OpenPostHandler
+                });
         }
+
+        private void OpenPostHandler(PostSummaryResponse post)
+        {
+            _navigationService.NavigateTo<PostContentViewModel>(post.Slug);
+        } 
 
         public override void OnNavigatedTo()
         {

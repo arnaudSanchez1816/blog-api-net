@@ -17,77 +17,90 @@
             <ItemsControl ItemsSource="{Binding Posts}"
                           Style="{StaticResource CardList}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type responses:PostSummaryResponse}">
-                        <ui:CardAction
-                            Command="{Binding DataContext.OpenPostCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                            CommandParameter="{Binding}"
-                            AutomationProperties.Name="{Binding Title, Mode=OneTime}"
-                            Padding="16"
-                            Margin="0 0 0 8">
-                            <StackPanel>
-                                <ui:TextBlock Text="{Binding Title, Mode=OneTime}"
-                                              FontTypography="BodyStrong"
-                                              TextWrapping="Wrap" />
-                                <!-- Two lines at most, then "..." -->
-                                <ui:TextBlock Text="{Binding Description, Mode=OneTime}"
-                                              TextTrimming="CharacterEllipsis"
-                                              LineHeight="20" MaxHeight="40"
-                                              Margin="0 4 0 0">
-                                    <ui:TextBlock.Style>
-                                        <Style TargetType="ui:TextBlock" BasedOn="{StaticResource SecondaryText}">
-                                            <Style.Triggers>
-                                                <Trigger Property="Text" Value="">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ui:TextBlock.Style>
-                                </ui:TextBlock>
-                                <DockPanel Margin="0 12 0 0">
-                                    <StackPanel DockPanel.Dock="Left"
-                                                Orientation="Horizontal"
-                                                VerticalAlignment="Top"
-                                                Margin="0 2 16 0">
-                                        <ui:TextBlock
-                                            Text="{Binding PublishedAt, Mode=OneTime, StringFormat={}{0:MMM d, yyyy}, TargetNullValue=Unpublished}">
-                                            <ui:TextBlock.Style>
-                                                <Style TargetType="ui:TextBlock"
-                                                       BasedOn="{StaticResource CaptionText}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding PublishedAt}" Value="{x:Null}">
-                                                            <Setter Property="Foreground"
-                                                                    Value="{DynamicResource SystemFillColorCautionBrush}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ui:TextBlock.Style>
-                                        </ui:TextBlock>
-                                        <ui:TextBlock Text="·" Margin="8 0" Style="{StaticResource CaptionText}" />
-                                        <ui:TextBlock
-                                            Text="{Binding ReadingTime, Mode=OneTime, StringFormat={}{0} min read}"
-                                            Style="{StaticResource CaptionText}" />
-                                    </StackPanel>
-                                    <!-- -4 compensates the bottom margin of the last row of chips -->
-                                    <ItemsControl ItemsSource="{Binding Tags, Mode=OneTime}"
-                                                  Focusable="False"
-                                                  Margin="0 0 0 -4">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="{x:Type responses:TagResponse}">
-                                                <Border Style="{StaticResource Chip}">
-                                                    <ui:TextBlock Text="{Binding Name, Mode=OneTime}"
-                                                                  Style="{StaticResource CaptionText}" />
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </DockPanel>
+                    <DataTemplate DataType="{x:Type vm:PostListItemViewModel}">
+                        <ui:CardExpander
+                            IsTabStop="False"
+                            Margin="0 0 0 8"
+                            IsExpanded="{Binding IsExpanded}"
+                            AutomationProperties.Name="{Binding Post.Title}">
+                            <ui:CardExpander.Header>
+                                <StackPanel>
+                                    <ui:TextBlock Text="{Binding Post.Title}"
+                                                  FontTypography="BodyStrong"
+                                                  TextWrapping="Wrap" />
+                                    <!-- Two lines at most, then "..." -->
+                                    <ui:TextBlock Text="{Binding Description}"
+                                                  TextTrimming="CharacterEllipsis"
+                                                  LineHeight="20" MaxHeight="40"
+                                                  Margin="0 4 0 0">
+                                        <ui:TextBlock.Style>
+                                            <Style TargetType="ui:TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Text" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:TextBlock.Style>
+                                    </ui:TextBlock>
+                                    <DockPanel Margin="0 12 0 0">
+                                        <StackPanel DockPanel.Dock="Left"
+                                                    Orientation="Horizontal"
+                                                    VerticalAlignment="Top"
+                                                    Margin="0 2 16 0">
+                                            <ui:TextBlock
+                                                Text="{Binding Post.PublishedAt, StringFormat={}{0:MMM d, yyyy}, TargetNullValue=Unpublished}">
+                                                <ui:TextBlock.Style>
+                                                    <Style TargetType="ui:TextBlock"
+                                                           BasedOn="{StaticResource CaptionText}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Post.PublishedAt}"
+                                                                         Value="{x:Null}">
+                                                                <Setter Property="Foreground"
+                                                                        Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:TextBlock.Style>
+                                            </ui:TextBlock>
+                                            <ui:TextBlock Text="·" Margin="8 0" Style="{StaticResource CaptionText}" />
+                                            <ui:TextBlock
+                                                Text="{Binding Post.ReadingTime, StringFormat={}{0} min read}"
+                                                Style="{StaticResource CaptionText}" />
+                                        </StackPanel>
+                                        <!-- -4 compensates the bottom margin of the last row of chips -->
+                                        <ItemsControl ItemsSource="{Binding Post.Tags}"
+                                                      Focusable="False"
+                                                      Margin="0 0 0 -4">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type responses:TagResponse}">
+                                                    <Border Style="{StaticResource Chip}">
+                                                        <ui:TextBlock Text="{Binding Name}"
+                                                                      Style="{StaticResource CaptionText}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </DockPanel>
+                                </StackPanel>
+                            </ui:CardExpander.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:Button Content="View"
+                                           Margin="0 0 8 0"
+                                           Command="{Binding DataContext.ViewPostCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding Post}"
+                                           Visibility="{Binding DataContext.CanViewPost, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                <ui:Button Content="Edit"
+                                           Command="{Binding DataContext.EditPostCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding Post}"
+                                           Visibility="{Binding DataContext.CanEditPost, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
                             </StackPanel>
-                        </ui:CardAction>
+                        </ui:CardExpander>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
