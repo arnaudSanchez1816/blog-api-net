@@ -25,5 +25,11 @@
         {
             Posts.LoadPosts();
         }
+
+        public override void Dispose()
+        {
+            Posts.Dispose();
+            base.Dispose();
+        }
     }
 }

@@ -41,5 +41,11 @@
         {
             _navigationService.NavigateTo<CreatePostViewModel>();
         }
+
+        public override void Dispose()
+        {
+            Posts.Dispose();
+            base.Dispose();
+        }
     }
 }
