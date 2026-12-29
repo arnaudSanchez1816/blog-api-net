@@ -169,7 +169,7 @@
             if (!result.IsSuccess)
             {
                 State = LoadState.Error;
-                ErrorMessage = result.Error.Message;
+                ErrorMessage = ToPostUserMessage(result.Error);
             }
             else
             {
@@ -260,7 +260,7 @@
                 _postDetails!.Id,
                 error.Kind,
                 error.Message);
-            _notificationService.ShowError("Save failed", error.Message ?? "Please retry.", TimeSpan.FromSeconds(3));
+            _notificationService.ShowError("Save failed", ToPostUserMessage(error), TimeSpan.FromSeconds(3));
         }
 
         [RelayCommand]
@@ -320,7 +320,7 @@
                 if (!result.IsSuccess)
                 {
                     _notificationService.ShowError("Failed to delete post",
-                        result.Error.Message ?? string.Empty,
+                        ToPostUserMessage(result.Error),
                         TimeSpan.FromSeconds(3));
                     return;
                 }
@@ -386,7 +386,7 @@
                     result.Error.Kind,
                     result.Error.Message);
                 _notificationService.ShowError("Publication status update failed",
-                    result.Error.Message ?? "Please retry.",
+                    ToPostUserMessage(result.Error),
                     TimeSpan.FromSeconds(3));
                 return result;
             }
@@ -428,6 +428,15 @@
         {
             _messenger.UnregisterAll(this);
             base.Dispose();
+        }
+
+        private static string ToPostUserMessage(ApiError error)
+        {
+            return error.Kind switch
+            {
+                ApiErrorKind.NotFound => "This post no longer exists.",
+                _ => error.ToUserMessage()
+            };
         }
     }
 }

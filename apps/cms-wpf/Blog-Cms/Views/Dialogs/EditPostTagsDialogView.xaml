@@ -12,11 +12,7 @@
              d:DataContext="{d:DesignInstance vm:EditPostTagsDialogViewModel}">
     <UserControl.Resources>
         <!-- The whole row is clickable, not only its icon -->
-        <Style TargetType="ui:Button" x:Key="TagRow" BasedOn="{StaticResource {x:Type ui:Button}}">
-            <Setter Property="Appearance" Value="Transparent" />
-            <Setter Property="MouseOverBackground" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-            <Setter Property="PressedBackground" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
+        <Style TargetType="ui:Button" x:Key="TagRow" BasedOn="{StaticResource SubtleButton}">
             <Setter Property="Padding" Value="8 6" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />

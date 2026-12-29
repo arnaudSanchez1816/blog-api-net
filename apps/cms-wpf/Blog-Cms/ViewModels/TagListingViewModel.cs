@@ -122,7 +122,7 @@
                     tag.Id,
                     result.Error.Kind,
                     result.Error.Message);
-                editTagDialogViewModel.ErrorMessage = ToUserMessage(result.Error);
+                editTagDialogViewModel.ErrorMessage = ToTagUserMessage(result.Error);
             }
         }
 
@@ -151,7 +151,7 @@
                     result.Error.Kind,
                     result.Error.Message);
                 _notificationService.ShowError("Failed to delete tag",
-                    ToUserMessage(result.Error),
+                    ToTagUserMessage(result.Error),
                     TimeSpan.FromSeconds(3));
                 return;
             }
@@ -172,15 +172,13 @@
             base.Dispose();
         }
 
-        private static string ToUserMessage(ApiError error)
+        private static string ToTagUserMessage(ApiError error)
         {
             return error.Kind switch
             {
                 ApiErrorKind.Conflict => "Another tag already uses this slug.",
                 ApiErrorKind.NotFound => "This tag no longer exists.",
-                ApiErrorKind.Network => "Can't reach the server. Check your connection.",
-                ApiErrorKind.Timeout => "The server took too long to respond.",
-                _ => "Something went wrong. Please try again."
+                _ => error.ToUserMessage()
             };
         }
     }

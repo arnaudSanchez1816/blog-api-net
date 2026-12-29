@@ -8,10 +8,12 @@
     using CommunityToolkit.Mvvm.Input;
     using CommunityToolkit.Mvvm.Messaging;
     using Controls.StateContentPresenter;
+    using Extensions;
     using Factory;
     using Http;
     using Messages.Messengers;
     using Messages.Posts;
+    using Microsoft.Extensions.Logging;
 
     public delegate Task<ApiResult<GetPostsResponse>> FetchPostsDelegate(GetPostsFilterQuery filter,
         PaginationQuery pagination,
@@ -33,6 +35,7 @@
     public partial class PostListViewModel : ViewModelBase, IRecipient<PostCreatedMessage>,
         IRecipient<PostUpdatedMessage>, IRecipient<PostDeletedMessage>
     {
+        private readonly Logger<PostListViewModel> _logger;
         private readonly FetchPostsDelegate _fetchPosts;
         private readonly IUserSessionMessenger _messenger;
         private readonly PostListOptions _options;
@@ -58,10 +61,12 @@
         }
 
         public PostListViewModel(FetchPostsDelegate fetchPosts,
-            PostListOptions options, IUserSessionMessenger messenger, IViewModelFactory viewModelFactory)
+            PostListOptions options, IUserSessionMessenger messenger, IViewModelFactory viewModelFactory,
+            Logger<PostListViewModel> logger)
         {
             _fetchPosts = fetchPosts;
             _viewModelFactory = viewModelFactory;
+            _logger = logger;
             _options = options;
             _messenger = messenger;
             _messenger.RegisterAll(this);
@@ -140,7 +145,10 @@
             {
                 _isStale = true;
                 State = LoadState.Error;
-                ErrorMessage = getPostsResponse.Error.Message;
+                ErrorMessage = getPostsResponse.Error.ToUserMessage();
+                _logger.LogError("Failed to load posts : {ErrorKind} {ErrorMessage}",
+                    getPostsResponse.Error.Kind,
+                    getPostsResponse.Error.Message);
                 return;
             }
 

@@ -5,13 +5,16 @@
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
     using Controls.StateContentPresenter;
+    using Extensions;
     using Http;
     using Http.Clients;
+    using Microsoft.Extensions.Logging;
     using Services.Navigation;
 
     public partial class PostContentViewModel : NavigationPageViewModel
     {
         private readonly IBlogApiClient _apiClient;
+        private readonly ILogger<PostContentViewModel> _logger;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Title), nameof(Body), nameof(PublicationDate), nameof(ReadingTime))]
@@ -45,9 +48,10 @@
         [ObservableProperty]
         public partial LoadState State { get; private set; }
 
-        public PostContentViewModel(IBlogApiClient apiClient, string postSlug)
+        public PostContentViewModel(IBlogApiClient apiClient, string postSlug, ILogger<PostContentViewModel> logger)
         {
             _apiClient = apiClient;
+            _logger = logger;
             LoadPostDetailsCommand.Execute(postSlug);
         }
 
@@ -60,13 +64,25 @@
             if (result.IsSuccess == false)
             {
                 State = LoadState.Error;
-                ErrorMessage = result.Error.Message;
+                ErrorMessage = ToPostUserMessage(result.Error);
+                _logger.LogError("Failed to load post {Slug} : {ErrorKind} {ErrorMessage}",
+                    slug,
+                    result.Error.Kind,
+                    result.Error.Message);
+                return;
             }
-            else
+
+            State = LoadState.Loaded;
+            PostDetails = result.Value;
+        }
+
+        private static string ToPostUserMessage(ApiError error)
+        {
+            return error.Kind switch
             {
-                State = LoadState.Loaded;
-                PostDetails = result.Value;
-            }
+                ApiErrorKind.NotFound => "This post no longer exists.",
+                _ => error.ToUserMessage()
+            };
         }
     }
 }

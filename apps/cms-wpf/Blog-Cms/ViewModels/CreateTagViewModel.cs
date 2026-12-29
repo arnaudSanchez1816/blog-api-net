@@ -5,6 +5,7 @@
     using BlogApi.Contracts.V1.Responses;
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.Input;
+    using Extensions;
     using Http;
     using Microsoft.Extensions.Logging;
     using Services.Navigation;
@@ -64,11 +65,24 @@
             ApiResult<TagResponse> tagResponse = await _tagStore.CreateAsync(createTagRequest, ct);
             if (tagResponse.IsSuccess == false)
             {
-                ErrorMessage = $"Failed to create new tag: {tagResponse.Error.Message}";
+                _logger.LogError("Failed to create tag : {ErrorKind} {Message}",
+                    tagResponse.Error.Kind,
+                    tagResponse.Error.Message);
+                ErrorMessage = ToTagUserMessage(tagResponse.Error);
                 return;
             }
 
             _navigationService.GoBack();
+        }
+
+        private static string ToTagUserMessage(ApiError error)
+        {
+            return error.Kind switch
+            {
+                ApiErrorKind.Conflict => "Another tag already uses this slug.",
+                ApiErrorKind.NotFound => "This tag no longer exists.",
+                _ => error.ToUserMessage()
+            };
         }
     }
 }

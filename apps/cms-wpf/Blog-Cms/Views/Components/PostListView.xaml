@@ -12,7 +12,7 @@
              d:DataContext="{d:DesignInstance vm:PostListViewModel}">
     <Grid>
         <scp:StateContentPresenter State="{Binding State}"
-                                   EmptyText="No posts found."
+                                   EmptyText="No posts yet."
                                    ErrorMessage="{Binding ErrorMessage}">
             <ItemsControl ItemsSource="{Binding Posts}"
                           Style="{StaticResource CardList}">

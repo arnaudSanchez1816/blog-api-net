@@ -3,20 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:loadingSpinner="clr-namespace:BlogCms.Controls.LoadingSpinner"
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance viewModels:StartupViewModel}">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="1" Orientation="Vertical">
-            <TextBlock Text="Blog-Api CMS" HorizontalAlignment="Center" />
-            <loadingSpinner:LoadingSpinner IsLoading="True" Diameter="100" Thickness="5" HorizontalAlignment="Center" />
-        </StackPanel>
-    </Grid>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <ui:TextBlock Text="Blog-Api CMS" Style="{StaticResource PageTitle}" />
+        <loadingSpinner:LoadingSpinner IsLoading="True"
+                                       Diameter="36"
+                                       Color="{DynamicResource SystemAccentColorPrimaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0 24 0 0" />
+    </StackPanel>
 </UserControl>
