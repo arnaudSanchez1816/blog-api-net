@@ -25,5 +25,8 @@
             <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=TextBoxTagSlug}"
                        Style="{StaticResource FieldError}" />
         </StackPanel>
+        <TextBlock Text="{Binding ErrorMessage}"
+                   Margin="0 16 0 0"
+                   Style="{StaticResource ErrorMessage}" />
     </StackPanel>
 </UserControl>

@@ -16,14 +16,15 @@
     using Microsoft.Extensions.Logging;
     using Services.DialogService;
     using Services.Navigation;
+    using Services.NotificationService;
     using Stores;
 
-    public partial class TagListingViewModel : NavigationPageViewModel, IRecipient<TagCreatedMessage>
+    public partial class TagListingViewModel : NavigationPageViewModel
     {
         private readonly IDialogService _dialogService;
         private readonly ILogger<TagListingViewModel> _logger;
-        private readonly IUserSessionMessenger _messenger;
         private readonly INavigationService _navigationService;
+        private readonly INotificationService _notificationService;
         private readonly ITagStore _tagStore;
 
         public ReadOnlyObservableCollection<TagResponse> Tags
@@ -43,25 +44,19 @@
         public partial string? ErrorMessage { get; private set; }
 
         public TagListingViewModel(INavigationService navigationService, ILogger<TagListingViewModel> logger,
-            ITagStore tagStore, IUserSessionMessenger messenger, IDialogService dialogService)
+            ITagStore tagStore, IDialogService dialogService, INotificationService notificationService)
         {
             _navigationService = navigationService;
             _logger = logger;
             _tagStore = tagStore;
-            _messenger = messenger;
             _dialogService = dialogService;
+            _notificationService = notificationService;
             _tagStore.Tags.RegisterCollectionChanged(OnTagsCollectionChanged);
-            _messenger.RegisterAll(this);
         }
 
         public override void OnNavigatedTo()
         {
             LoadTagsCommand.Execute(null);
-        }
-
-        public void Receive(TagCreatedMessage message)
-        {
-            _logger.LogInformation("Tag created !");
         }
 
         private void OnTagsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -103,25 +98,42 @@
         [RelayCommand]
         private async Task EditTag(TagResponse tag, CancellationToken ct)
         {
-            EditTagDialogViewModel editTagDialogViewModel = new EditTagDialogViewModel(tag);
-            bool confirmed = await _dialogService.ShowFormAsync(editTagDialogViewModel, ct);
-            if (!confirmed)
+            if (State != LoadState.Loaded)
             {
                 return;
             }
 
-            await _tagStore.UpdateAsync(tag.Slug,
-                new UpdateTagRequest
+            EditTagDialogViewModel editTagDialogViewModel = new EditTagDialogViewModel(tag);
+            while (await _dialogService.ShowFormAsync(editTagDialogViewModel, ct))
+            {
+                ApiResult<TagResponse> result = await _tagStore.UpdateAsync(tag.Slug,
+                    new UpdateTagRequest
+                    {
+                        Name = editTagDialogViewModel.TagName,
+                        Slug = editTagDialogViewModel.TagSlug
+                    },
+                    ct);
+                if (result.IsSuccess)
                 {
-                    Name = editTagDialogViewModel.TagName,
-                    Slug = editTagDialogViewModel.TagSlug
-                },
-                ct);
+                    return;
+                }
+
+                _logger.LogError("Failed to edit tag {TagId}: {ErrorKind} {Message}",
+                    tag.Id,
+                    result.Error.Kind,
+                    result.Error.Message);
+                editTagDialogViewModel.ErrorMessage = ToUserMessage(result.Error);
+            }
         }
 
         [RelayCommand]
         private async Task DeleteTag(TagResponse tag, CancellationToken ct)
         {
+            if (State != LoadState.Loaded)
+            {
+                return;
+            }
+
             bool confirmed = await _dialogService.ShowConfirmAsync("Delete tag?",
                 $"Delete \"{tag.Name}\"? This cannot be undone.",
                 "Delete",
@@ -131,7 +143,21 @@
                 return;
             }
 
-            await _tagStore.DeleteAsync(tag.Slug, ct);
+            ApiResult result = await _tagStore.DeleteAsync(tag.Slug, ct);
+            if (result.IsSuccess == false)
+            {
+                _logger.LogError("Failed to delete tag {TagId}: {ErrorKind} {Message}",
+                    tag.Id,
+                    result.Error.Kind,
+                    result.Error.Message);
+                _notificationService.ShowError("Failed to delete tag",
+                    ToUserMessage(result.Error),
+                    TimeSpan.FromSeconds(3));
+                return;
+            }
+
+            _notificationService.ShowSuccess("Success",
+                "Tag deleted");
         }
 
         [RelayCommand]
@@ -143,8 +169,19 @@
         public override void Dispose()
         {
             _tagStore.Tags.UnregisterCollectionChanged(OnTagsCollectionChanged);
-            _messenger.UnregisterAll(this);
             base.Dispose();
+        }
+
+        private static string ToUserMessage(ApiError error)
+        {
+            return error.Kind switch
+            {
+                ApiErrorKind.Conflict => "Another tag already uses this slug.",
+                ApiErrorKind.NotFound => "This tag no longer exists.",
+                ApiErrorKind.Network => "Can't reach the server. Check your connection.",
+                ApiErrorKind.Timeout => "The server took too long to respond.",
+                _ => "Something went wrong. Please try again."
+            };
         }
     }
 }

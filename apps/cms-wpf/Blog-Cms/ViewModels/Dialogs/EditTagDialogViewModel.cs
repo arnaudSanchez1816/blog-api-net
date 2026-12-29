@@ -37,6 +37,9 @@
             get => !HasErrors;
         }
 
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; set; }
+
         public EditTagDialogViewModel(TagResponse tag)
         {
             TagName = tag.Name;
