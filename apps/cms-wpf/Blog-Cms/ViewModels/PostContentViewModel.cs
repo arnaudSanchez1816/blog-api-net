@@ -31,7 +31,7 @@
         {
             get => PostDetails is null
                 ? string.Empty
-                : PostDetails.PublishedAt?.ToString("d", CultureInfo.InvariantCulture) ?? "Unpublished";
+                : PostDetails.PublishedAt?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "Unpublished";
         }
 
         public string ReadingTime

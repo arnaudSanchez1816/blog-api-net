@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Scrollable list without selection, for items that are clickable on their own (cards).
+        Unlike a ListView, a plain ItemsControl neither scrolls nor virtualizes by default.
+    -->
+    <Style TargetType="ItemsControl" x:Key="CardList">
+        <!-- The cards take the focus, not the list -->
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <!-- Smooth scrolling, the default jumps from one item to the next -->
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ItemsControl">
+                    <!-- CanContentScroll lets the panel do the scrolling, virtualization needs it -->
+                    <ScrollViewer CanContentScroll="True"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Focusable="False"
+                                  Margin="0 0 -16 0">
+                        <!-- The two margins cancel out: the scrollbar goes in the page padding, not over the cards -->
+                        <ItemsPresenter Margin="0 0 16 0" />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Small rounded label around a TextBlock, a tag for example -->
+    <Style TargetType="Border" x:Key="Chip">
+        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+        <Setter Property="Padding" Value="8 2" />
+        <Setter Property="Margin" Value="0 0 4 4" />
+    </Style>
+</ResourceDictionary>

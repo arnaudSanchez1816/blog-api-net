@@ -20,9 +20,10 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <ui:TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource PageTitle}" />
-                <StackPanel Grid.Row="1" Orientation="Horizontal">
-                    <TextBlock Text="{Binding PublicationDate}" />
-                    <TextBlock Text="{Binding ReadingTime}" Margin="10 0 0 0" />
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 4 0 16">
+                    <ui:TextBlock Text="{Binding PublicationDate}" Style="{StaticResource SecondaryText}" />
+                    <ui:TextBlock Text="·" Margin="8 0" Style="{StaticResource SecondaryText}" />
+                    <ui:TextBlock Text="{Binding ReadingTime}" Style="{StaticResource SecondaryText}" />
                 </StackPanel>
                 <md:MarkdownViewer Grid.Row="2"
                                    Markdown="{Binding Body}"

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:viewModels="clr-namespace:BlogCms.ViewModels"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
@@ -10,27 +11,29 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
-            <TextBlock Text="Hello " />
-            <TextBlock Text="{Binding Username}" />
-        </StackPanel>
-        <DockPanel Grid.Row="1" Grid.Column="0">
-            <TextBlock DockPanel.Dock="Top" Text="Most recent posts" />
-            <ContentControl Content="{Binding RecentPosts}" />
-        </DockPanel>
-        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Vertical">
-            <StackPanel Orientation="Vertical">
-                <Label Content="_Search post" Target="TextBoxSearchPost" />
-                <TextBox Name="TextBoxSearchPost" />
+        <DockPanel Grid.Row="0" Margin="0 0 0 24">
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="24 0 0 0">
+                <ui:Button Content="Create Tag"
+                           Command="{Binding CreateTagCommand}"
+                           Margin="0 0 8 0" />
+                <ui:Button Content="Create Post"
+                           Appearance="Primary"
+                           Command="{Binding CreatePostCommand}" />
             </StackPanel>
-            <Button Content="Create new post" Command="{Binding CreatePostCommand}" />
-            <Button Content="Create new tag" Command="{Binding CreateTagCommand}" />
-        </StackPanel>
+            <ui:TextBlock Text="{Binding Username, Mode=OneWay, StringFormat=Hello {0}}"
+                          Style="{StaticResource SecondaryText}"
+                          VerticalAlignment="Center" />
+        </DockPanel>
+        <ui:TextBlock Grid.Row="1"
+                      Text="Most recent posts"
+                      Style="{StaticResource SectionTitle}"
+                      Margin="0 0 0 12" />
+        <ContentPresenter Grid.Row="2" Content="{Binding RecentPosts}" />
     </Grid>
 </UserControl>

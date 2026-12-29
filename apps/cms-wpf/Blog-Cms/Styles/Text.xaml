@@ -22,6 +22,11 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- Smaller than SecondaryText, for the details inside a card -->
+    <Style TargetType="ui:TextBlock" x:Key="CaptionText" BasedOn="{StaticResource SecondaryText}">
+        <Setter Property="FontTypography" Value="Caption" />
+    </Style>
+
     <!-- Hidden while the view model's ErrorMessage is null -->
     <Style TargetType="TextBlock" x:Key="ErrorMessage">
         <Setter Property="Visibility" Value="Visible" />
