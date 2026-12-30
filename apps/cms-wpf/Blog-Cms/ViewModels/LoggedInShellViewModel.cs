@@ -82,6 +82,14 @@
                     Icon = SymbolRegular.Tag24,
                     PageViewModel = typeof(TagListingViewModel),
                     NavigateCallback = n => n.SetNavigationRoot<TagListingViewModel>()
+                },
+                new NavigationItem
+                {
+                    Title = "Settings",
+                    Icon = SymbolRegular.Settings24,
+                    PageViewModel = typeof(SettingsViewModel),
+                    NavigateCallback = n => n.SetNavigationRoot<SettingsViewModel>(),
+                    IsFooter = true
                 }
             ];
             SelectedNavigationItem = NavigationItems[0];
@@ -161,6 +169,7 @@
             public required SymbolRegular Icon { get; init; }
             public required Action<INavigationService> NavigateCallback { get; init; }
             public required Type PageViewModel { get; init; }
+            public bool IsFooter { get; init; }
         }
     }
 }

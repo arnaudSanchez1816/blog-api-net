@@ -10,6 +10,7 @@ namespace BlogCms
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
+    using Services;
     using Services.PostEditorLauncher;
     using Services.WindowService;
     using ViewModels;
@@ -31,6 +32,7 @@ namespace BlogCms
             builder.Services.InstallAuthentication();
             builder.Services.InstallContentDialogs();
             builder.Services.InstallNotifications();
+            builder.Services.InstallSettings();
             builder.Services.AddSingleton<MainWindow>();
             builder.Services.AddSingleton<MainWindowViewModel>();
 

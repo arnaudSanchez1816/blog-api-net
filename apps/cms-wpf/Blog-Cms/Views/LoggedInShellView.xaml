@@ -20,8 +20,19 @@
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem" BasedOn="{StaticResource SidebarItem}">
                     <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                    <Setter Property="DockPanel.Dock" Value="Top" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsFooter}" Value="True">
+                            <Setter Property="DockPanel.Dock" Value="Bottom" />
+                        </DataTrigger>
+                    </Style.Triggers>
                 </Style>
             </ListBox.ItemContainerStyle>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel LastChildFill="False" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal">
