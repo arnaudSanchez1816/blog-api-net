@@ -6,7 +6,7 @@
     using Http.Clients;
     using Microsoft.Extensions.Logging;
     using Models;
-    using Stores.RefreshToken;
+    using Stores.Tags.RefreshToken;
 
     public class AuthService : IAuthService
     {

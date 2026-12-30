@@ -17,7 +17,7 @@
     using Services.DialogService;
     using Services.Navigation;
     using Services.NotificationService;
-    using Stores;
+    using Stores.Tags;
 
     public partial class TagListingViewModel : NavigationPageViewModel
     {

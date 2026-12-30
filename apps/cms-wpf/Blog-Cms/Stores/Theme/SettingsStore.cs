@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Stores.Settings
+﻿namespace BlogCms.Stores.Tags.Settings
 {
     using System.IO;
     using System.Text.Json;

@@ -1,7 +1,7 @@
 ﻿namespace BlogCms.Services.ThemeService
 {
     using Settings;
-    using Stores.Settings;
+    using Stores.Tags.Settings;
     using Wpf.Ui.Appearance;
     using Wpf.Ui.Controls;
 

@@ -6,7 +6,7 @@
     using PostList;
     using Services.Navigation;
     using Services.PostEditorLauncher;
-    using Stores.Posts;
+    using Stores.Tags.Posts;
 
     public partial class MyPostsListingViewModel : NavigationPageViewModel
     {

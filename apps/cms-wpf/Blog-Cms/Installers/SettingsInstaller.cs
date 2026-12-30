@@ -2,7 +2,7 @@
 {
     using Microsoft.Extensions.DependencyInjection;
     using Services.ThemeService;
-    using Stores.Settings;
+    using Stores.Tags.Settings;
 
     public static class SettingsInstaller
     {

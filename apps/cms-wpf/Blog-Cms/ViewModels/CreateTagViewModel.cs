@@ -9,7 +9,7 @@
     using Http;
     using Microsoft.Extensions.Logging;
     using Services.Navigation;
-    using Stores;
+    using Stores.Tags;
     using Utils;
 
     public partial class CreateTagViewModel : NavigationPageViewModel

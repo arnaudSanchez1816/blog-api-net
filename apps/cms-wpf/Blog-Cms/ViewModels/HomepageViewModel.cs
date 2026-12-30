@@ -8,7 +8,7 @@
     using PostList;
     using Services.AuthService;
     using Services.Navigation;
-    using Stores.Posts;
+    using Stores.Tags.Posts;
 
     public partial class HomepageViewModel : NavigationPageViewModel
     {

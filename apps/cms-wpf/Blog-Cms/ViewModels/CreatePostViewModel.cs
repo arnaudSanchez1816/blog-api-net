@@ -7,7 +7,7 @@
     using CommunityToolkit.Mvvm.Input;
     using Http;
     using Services.Navigation;
-    using Stores.Posts;
+    using Stores.Tags.Posts;
     using Utils;
 
     public partial class CreatePostViewModel : NavigationPageViewModel

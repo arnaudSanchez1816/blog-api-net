@@ -2,7 +2,7 @@
 {
     using BlogApi.Contracts.V1.Responses;
     using Models;
-    using Stores.RefreshToken;
+    using Stores.Tags.RefreshToken;
 
     public interface IAuthApiClient
     {

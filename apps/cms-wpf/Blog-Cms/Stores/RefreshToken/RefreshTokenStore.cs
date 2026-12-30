@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Stores.RefreshToken
+﻿namespace BlogCms.Stores.Tags.RefreshToken
 {
     using System.IO;
     using System.Security.Cryptography;

@@ -17,8 +17,8 @@
     using Services.DialogService;
     using Services.NotificationService;
     using Services.WindowService;
-    using Stores;
-    using Stores.Posts;
+    using Stores.Tags;
+    using Stores.Tags.Posts;
 
     public partial class PostEditorViewModel : WindowViewModel, ICloseGuard, IRecipient<TagDeletedMessage>
     {

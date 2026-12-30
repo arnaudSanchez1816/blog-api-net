@@ -5,7 +5,7 @@
     using BlogApi.Contracts.V1.Responses;
     using Microsoft.Extensions.Logging;
     using Models;
-    using Stores.RefreshToken;
+    using Stores.Tags.RefreshToken;
 
     public class AuthApiClient : ApiClientBase, IAuthApiClient
     {

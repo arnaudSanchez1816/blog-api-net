@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Stores.Posts
+﻿namespace BlogCms.Stores.Tags.Posts
 {
     using BlogApi.Contracts.V1.Requests;
     using BlogApi.Contracts.V1.Requests.Queries;

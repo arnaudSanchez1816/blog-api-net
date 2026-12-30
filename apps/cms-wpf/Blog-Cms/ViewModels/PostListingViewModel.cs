@@ -4,7 +4,7 @@
     using Factories;
     using PostList;
     using Services.Navigation;
-    using Stores.Posts;
+    using Stores.Tags.Posts;
 
     public class PostListingViewModel : NavigationPageViewModel
     {

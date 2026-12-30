@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Stores.RefreshToken
+﻿namespace BlogCms.Stores.Tags.RefreshToken
 {
     public interface IRefreshTokenStore
     {

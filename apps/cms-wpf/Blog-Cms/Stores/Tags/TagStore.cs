@@ -1,4 +1,4 @@
-﻿namespace BlogCms.Stores
+﻿namespace BlogCms.Stores.Tags
 {
     using System.Collections.ObjectModel;
     using BlogApi.Contracts.V1.Requests;

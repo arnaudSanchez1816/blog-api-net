@@ -2,7 +2,7 @@
 {
     using Microsoft.Extensions.DependencyInjection;
     using Services.AuthService;
-    using Stores.RefreshToken;
+    using Stores.Tags.RefreshToken;
 
     public static class AuthInstaller
     {

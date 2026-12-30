@@ -8,7 +8,7 @@
     using Controls.StateContentPresenter;
     using Extensions;
     using Http;
-    using Stores;
+    using Stores.Tags;
 
     public partial class EditPostTagsDialogViewModel : ViewModelBase, IDialogViewModel
     {

@@ -1,8 +1,8 @@
 ﻿namespace BlogCms.Installers
 {
     using Microsoft.Extensions.DependencyInjection;
-    using Stores;
-    using Stores.Posts;
+    using Stores.Tags;
+    using Stores.Tags.Posts;
 
     public static class StoreInstaller
     {
