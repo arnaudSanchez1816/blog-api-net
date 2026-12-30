@@ -46,6 +46,7 @@ namespace BlogCms
             DispatcherUnhandledException += OnDispatcherUnhandledException;
             TaskScheduler.UnobservedTaskException += TaskSchedulerOnUnobservedTaskException;
 
+            builder.Services.InstallStartupInitializers(); // Must be called just before Build()
             _host = builder.Build();
             _logger = _host.Services.GetRequiredService<ILogger<App>>();
         }
@@ -67,6 +68,7 @@ namespace BlogCms
         {
             base.OnStartup(e);
             ViewRegistry.RegisterViews(Resources, typeof(App).Assembly);
+            InitializeServices();
             await _host.StartAsync();
 
             // Print binding errors to the log
@@ -78,6 +80,15 @@ namespace BlogCms
             MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
             await mainWindow.ViewModel!.InitializeAsync();
+        }
+
+        private void InitializeServices()
+        {
+            IEnumerable<IStartupInitializer> startupInitializers = _host.Services.GetServices<IStartupInitializer>();
+            foreach (IStartupInitializer startupInitializer in startupInitializers)
+            {
+                startupInitializer.Initialize();
+            }
         }
 
         protected override async void OnExit(ExitEventArgs e)
